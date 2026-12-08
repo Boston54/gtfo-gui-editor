@@ -4,6 +4,7 @@
   * fields in LGTA are NorthPlug, EastPlug, SouthPlug, WestPlug. empty for no override
 * **Legacy Geomorphs tab**
   * At least rework this tab so the users can still browse the screenshots and read the tips, or possibly even just remove the tab all together. This was designed for the legacy system of inputting a geomorph's file path manually but is no longer needed.
+  * Maybe its an idea to make a 'references' tab or something which links to pages like this for ease-of-access to them
 * **Missing fields from Level config (from Rundown datablock)**
   * MLSLevelKit (wtf is this), EnemyPopulation (idk), ScoutWaveSettings, ScoutWavePopulation, VanityItemsDropData, the whole GearPicker system
   * EnvironmentWetness and DustColor as well, but maybe put these in the Dimension config under Reality to keep consistency between dimensions
@@ -42,6 +43,7 @@
 * The margins in the user docs are slightly too far out and text can get cut off. Both vertical and horizontal
 * The AWO events that use ChainedPuzzles by index are currently using the Alarm types as inputs, so are not working properly.
 * The name of an expedition should not be synthesised into a TextDB object; the field expects a raw string input.
+* When a geomorph connector is a security door, nothing is stopping users from changing the plug to be an open room divider
 
 ## Modded Support
 Support for mods should be implemented as its own tab with toggles for each mod. If a mod is enabled, it can only be disabled if the things that are dependent on it are never used. The fields added by a mod in the editor should be coloured differently to make it obvious that it is a mod requirement (different colour for each mod)

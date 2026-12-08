@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:GTFO_GUIEditor.ViewModels;assembly=GTFO_GUIEditor"
              xmlns:models="clr-namespace:GTFO_GUIEditor.Models;assembly=GTFO_GUIEditor"
+             xmlns:dialogs="clr-namespace:GTFO_GUIEditor.Views.Dialogs;assembly=GTFO_GUIEditor"
              mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="800"
              x:Class="GTFO_GUIEditor.Views.Dialogs.EditDoorDialog"
              x:Name="EditDoorDialogRoot"
@@ -21,13 +22,22 @@
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 BoxShadow="0 4 20 #80000000">
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                          Padding="0,0,16,0">
-                <StackPanel Spacing="16">
-                    <TextBlock Text="{Binding EditingDoorTitle}"
-                               FontSize="18"
-                               FontWeight="Bold"
-                               Foreground="#FFFFFF" />
+            <Grid RowDefinitions="Auto,*,Auto">
+                <TextBlock Grid.Row="0"
+                           Text="{Binding EditingDoorTitle}"
+                           FontSize="18"
+                           FontWeight="Bold"
+                           Foreground="#FFFFFF"
+                           Margin="0,0,0,12" />
+
+                <!-- Security Door Mode: TabControl with Security Door tab and Plugs tab (if between geomorphs) -->
+                <TabControl Grid.Row="1"
+                            SelectedIndex="{Binding SelectedEditDoorTabIndex, Mode=TwoWay}"
+                            IsVisible="{Binding IsEditingSecurityDoor}">
+                    <TabItem Header="Security Door">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                      Padding="0,0,16,0" MaxHeight="640">
+                            <StackPanel Spacing="16">
 
                     <!-- Door Settings Section -->
                     <Border Background="#1E1E1E"
@@ -678,9 +688,21 @@
                                           ItemTemplate="{StaticResource WardenEventTemplate}" />
                         </StackPanel>
                     </Expander>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </TabItem>
+                        <TabItem Header="Plugs" IsVisible="{Binding IsEditingPlugSupportedDoor}">
+                            <dialogs:DoorPlugsControl />
+                        </TabItem>
+                    </TabControl>
+
+                    <!-- Room Door Mode: Plugs only (its own thing) -->
+                    <Panel Grid.Row="1" IsVisible="{Binding ShowPlugsOnly}">
+                        <dialogs:DoorPlugsControl />
+                    </Panel>
 
                     <!-- Action buttons -->
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,6,0,0">
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,12,0,0">
                         <Button Content="Close"
                                 Command="{Binding CloseEditDoorDialog}"
                                 Background="#007ACC"
@@ -688,8 +710,7 @@
                                 FontWeight="SemiBold"
                                 Padding="20,8" />
                     </StackPanel>
-                </StackPanel>
-            </ScrollViewer>
+                </Grid>
         </Border>
     </Border>
 </UserControl>

@@ -1,0 +1,302 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:GTFO_GUIEditor.ViewModels;assembly=GTFO_GUIEditor"
+             xmlns:models="clr-namespace:GTFO_GUIEditor.Models;assembly=GTFO_GUIEditor"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+             x:Class="GTFO_GUIEditor.Views.Dialogs.DoorPlugsControl"
+             x:DataType="vm:LevelLayoutViewModel">
+    <Grid RowDefinitions="Auto,*" Margin="0,6,0,0">
+        <!-- Top Search & Default Controls -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,10">
+            <TextBlock Grid.Column="0" Text="Filter:" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold" Foreground="#CCCCCC"/>
+            <TextBox Grid.Column="1"
+                     Text="{Binding PlugSearchText, Mode=TwoWay}"
+                     Watermark="Filter plugs by name, notes..."
+                     VerticalAlignment="Center"/>
+            <Button Grid.Column="2"
+                    Content="Set to Vanilla (Default)"
+                    Command="{Binding SelectVanillaPlug}"
+                    Margin="10,0,0,0"
+                    Background="#2D2D30"
+                    BorderBrush="#444444"
+                    BorderThickness="1"
+                    Foreground="White"
+                    Padding="12,6"/>
+        </Grid>
+
+        <!-- Main 2-Column Area -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,310">
+            <!-- Left Column: Complex Tabs (Mining, Tech, Gardens) with Grid of Plugs -->
+            <Border Grid.Column="0" Background="#1A1A1C" BorderBrush="#333333" BorderThickness="1" CornerRadius="6" Margin="0,0,12,0" Padding="6">
+                <TabControl SelectedIndex="{Binding SelectedPlugComplexTabIndex, Mode=TwoWay}">
+                    <!-- Mining Tab -->
+                    <TabItem Header="Mining">
+                        <ListBox ItemsSource="{Binding FilteredMiningPlugs}"
+                                 SelectedItem="{Binding SelectedPlugOption, Mode=TwoWay}"
+                                 Background="Transparent"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 Height="430">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="models:PlugOption">
+                                    <Border Width="135" Height="125"
+                                            Background="#252528"
+                                            BorderBrush="#3C3C40"
+                                            BorderThickness="1"
+                                            CornerRadius="4"
+                                            Padding="4"
+                                            Margin="3"
+                                            Cursor="Hand">
+                                        <ToolTip.Tip>
+                                            <Border Background="#1E1E1E" BorderBrush="#555555" BorderThickness="1" CornerRadius="4" Padding="8" MaxWidth="420">
+                                                <StackPanel Spacing="6">
+                                                    <TextBlock Text="{Binding DisplayName}" FontWeight="Bold" Foreground="#FFFFFF" FontSize="12" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="{Binding Complex}" Foreground="#AAAAAA" FontSize="11"/>
+                                                    <Panel Width="360" Height="190" IsVisible="{Binding HasImage}">
+                                                        <Image Source="{Binding ImageBitmap}" Stretch="Uniform" IsVisible="{Binding HasImageBitmap}"/>
+                                                        <TextBlock Text="Image preview not found on disk" Foreground="#888888" FontStyle="Italic" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !HasImageBitmap}"/>
+                                                    </Panel>
+                                                    <TextBlock Text="{Binding StatusSummary}" Foreground="#9CDCFE" FontSize="11"/>
+                                                    <TextBlock Text="{Binding Notes}" Foreground="#DDDDDD" FontSize="11" TextWrapping="Wrap" IsVisible="{Binding HasNotes}"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </ToolTip.Tip>
+                                        <Grid RowDefinitions="*,Auto">
+                                            <Panel Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <Image Source="{Binding ImageBitmap}"
+                                                       Width="125"
+                                                       Height="75"
+                                                       Stretch="UniformToFill"
+                                                       IsVisible="{Binding HasImageBitmap}"/>
+                                                <TextBlock Text="No Preview"
+                                                           Foreground="#666666"
+                                                           FontSize="11"
+                                                           FontStyle="Italic"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"
+                                                           IsVisible="{Binding !HasImageBitmap}"/>
+                                            </Panel>
+                                            <TextBlock Grid.Row="1"
+                                                       Text="{Binding DisplayName}"
+                                                       FontSize="10"
+                                                       Foreground="#CCCCCC"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       HorizontalAlignment="Center"
+                                                       TextAlignment="Center"
+                                                       Margin="0,4,0,0"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </TabItem>
+
+                    <!-- Tech Tab -->
+                    <TabItem Header="Tech">
+                        <ListBox ItemsSource="{Binding FilteredTechPlugs}"
+                                 SelectedItem="{Binding SelectedPlugOption, Mode=TwoWay}"
+                                 Background="Transparent"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 Height="430">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="models:PlugOption">
+                                    <Border Width="135" Height="125"
+                                            Background="#252528"
+                                            BorderBrush="#3C3C40"
+                                            BorderThickness="1"
+                                            CornerRadius="4"
+                                            Padding="4"
+                                            Margin="3"
+                                            Cursor="Hand">
+                                        <ToolTip.Tip>
+                                            <Border Background="#1E1E1E" BorderBrush="#555555" BorderThickness="1" CornerRadius="4" Padding="8" MaxWidth="420">
+                                                <StackPanel Spacing="6">
+                                                    <TextBlock Text="{Binding DisplayName}" FontWeight="Bold" Foreground="#FFFFFF" FontSize="12" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="{Binding Complex}" Foreground="#AAAAAA" FontSize="11"/>
+                                                    <Panel Width="360" Height="190" IsVisible="{Binding HasImage}">
+                                                        <Image Source="{Binding ImageBitmap}" Stretch="Uniform" IsVisible="{Binding HasImageBitmap}"/>
+                                                        <TextBlock Text="Image preview not found on disk" Foreground="#888888" FontStyle="Italic" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !HasImageBitmap}"/>
+                                                    </Panel>
+                                                    <TextBlock Text="{Binding StatusSummary}" Foreground="#9CDCFE" FontSize="11"/>
+                                                    <TextBlock Text="{Binding Notes}" Foreground="#DDDDDD" FontSize="11" TextWrapping="Wrap" IsVisible="{Binding HasNotes}"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </ToolTip.Tip>
+                                        <Grid RowDefinitions="*,Auto">
+                                            <Panel Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <Image Source="{Binding ImageBitmap}"
+                                                       Width="125"
+                                                       Height="75"
+                                                       Stretch="UniformToFill"
+                                                       IsVisible="{Binding HasImageBitmap}"/>
+                                                <TextBlock Text="No Preview"
+                                                           Foreground="#666666"
+                                                           FontSize="11"
+                                                           FontStyle="Italic"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"
+                                                           IsVisible="{Binding !HasImageBitmap}"/>
+                                            </Panel>
+                                            <TextBlock Grid.Row="1"
+                                                       Text="{Binding DisplayName}"
+                                                       FontSize="10"
+                                                       Foreground="#CCCCCC"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       HorizontalAlignment="Center"
+                                                       TextAlignment="Center"
+                                                       Margin="0,4,0,0"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </TabItem>
+
+                    <!-- Gardens Tab -->
+                    <TabItem Header="Gardens">
+                        <ListBox ItemsSource="{Binding FilteredGardensPlugs}"
+                                 SelectedItem="{Binding SelectedPlugOption, Mode=TwoWay}"
+                                 Background="Transparent"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 Height="430">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="models:PlugOption">
+                                    <Border Width="135" Height="125"
+                                            Background="#252528"
+                                            BorderBrush="#3C3C40"
+                                            BorderThickness="1"
+                                            CornerRadius="4"
+                                            Padding="4"
+                                            Margin="3"
+                                            Cursor="Hand">
+                                        <ToolTip.Tip>
+                                            <Border Background="#1E1E1E" BorderBrush="#555555" BorderThickness="1" CornerRadius="4" Padding="8" MaxWidth="420">
+                                                <StackPanel Spacing="6">
+                                                    <TextBlock Text="{Binding DisplayName}" FontWeight="Bold" Foreground="#FFFFFF" FontSize="12" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="{Binding Complex}" Foreground="#AAAAAA" FontSize="11"/>
+                                                    <Panel Width="360" Height="190" IsVisible="{Binding HasImage}">
+                                                        <Image Source="{Binding ImageBitmap}" Stretch="Uniform" IsVisible="{Binding HasImageBitmap}"/>
+                                                        <TextBlock Text="Image preview not found on disk" Foreground="#888888" FontStyle="Italic" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !HasImageBitmap}"/>
+                                                    </Panel>
+                                                    <TextBlock Text="{Binding StatusSummary}" Foreground="#9CDCFE" FontSize="11"/>
+                                                    <TextBlock Text="{Binding Notes}" Foreground="#DDDDDD" FontSize="11" TextWrapping="Wrap" IsVisible="{Binding HasNotes}"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </ToolTip.Tip>
+                                        <Grid RowDefinitions="*,Auto">
+                                            <Panel Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <Image Source="{Binding ImageBitmap}"
+                                                       Width="125"
+                                                       Height="75"
+                                                       Stretch="UniformToFill"
+                                                       IsVisible="{Binding HasImageBitmap}"/>
+                                                <TextBlock Text="No Preview"
+                                                           Foreground="#666666"
+                                                           FontSize="11"
+                                                           FontStyle="Italic"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"
+                                                           IsVisible="{Binding !HasImageBitmap}"/>
+                                            </Panel>
+                                            <TextBlock Grid.Row="1"
+                                                       Text="{Binding DisplayName}"
+                                                       FontSize="10"
+                                                       Foreground="#CCCCCC"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       HorizontalAlignment="Center"
+                                                       TextAlignment="Center"
+                                                       Margin="0,4,0,0"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </TabItem>
+                </TabControl>
+            </Border>
+
+            <!-- Right Column: Selected Plug Details Preview -->
+            <Border Grid.Column="1" Background="#1E1E1E" BorderBrush="#3E3E42" BorderThickness="1" CornerRadius="6" Padding="14">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Selected Plug" FontSize="14" FontWeight="Bold" Foreground="#FFFFFF"/>
+
+                        <!-- Preview Image -->
+                        <Border Background="#111111" BorderBrush="#333333" BorderThickness="1" CornerRadius="4" Height="150" HorizontalAlignment="Stretch">
+                            <Panel>
+                                <Image Source="{Binding SelectedPlugOptionPreview.ImageBitmap}" Stretch="Uniform" IsVisible="{Binding SelectedPlugOptionPreview.HasImageBitmap}"/>
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4" IsVisible="{Binding !SelectedPlugOptionPreview.HasImageBitmap}">
+                                    <TextBlock Text="Vanilla / Default" Foreground="#9CDCFE" FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="No plug override applied" Foreground="#888888" FontStyle="Italic" FontSize="11" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Panel>
+                        </Border>
+
+                        <!-- Display Name / Prefab -->
+                        <TextBlock Text="{Binding SelectedPlugOptionPreview.DisplayName}" FontWeight="Bold" FontSize="13" Foreground="#9CDCFE" TextWrapping="Wrap"/>
+
+                        <!-- Information Grid -->
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" Margin="0,4,0,0">
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Complex:" Foreground="#888888" Margin="0,0,8,4" FontSize="12"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SelectedPlugOptionPreview.Complex}" Foreground="#CCCCCC" FontSize="12"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Status:" Foreground="#888888" Margin="0,0,8,4" FontSize="12"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedPlugOptionPreview.StatusSummary}" Foreground="#CCCCCC" FontSize="12"/>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Override:" Foreground="#888888" Margin="0,0,8,4" FontSize="12"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedPlugOptionPreview.TypeSummary}" Foreground="#CCCCCC" FontSize="12"/>
+                        </Grid>
+
+                        <!-- Navmesh Warning if present -->
+                        <Border Background="#4D3800" BorderBrush="#FFB900" BorderThickness="1" CornerRadius="4" Padding="6" IsVisible="{Binding SelectedPlugOptionPreview.HasNavmeshIssues}">
+                            <TextBlock Text="⚠ Has navmesh issues in vanilla. Only use this plug if you are also using the BorkenCellGeoFix mod" Foreground="#FFD700" FontWeight="SemiBold" FontSize="11" TextWrapping="Wrap"/>
+                        </Border>
+
+                        <!-- Notes if present -->
+                        <StackPanel Spacing="3" IsVisible="{Binding SelectedPlugOptionPreview.HasNotes}">
+                            <TextBlock Text="Notes:" Foreground="#888888" FontSize="11" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding SelectedPlugOptionPreview.Notes}" Foreground="#DDDDDD" FontSize="11" TextWrapping="Wrap"/>
+                        </StackPanel>
+
+                        <!-- Status badge / button -->
+                        <Border Background="#252526" BorderBrush="#3E3E42" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,8,0,0">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="{Binding SelectedPlugOptionPreview.OverrideStatusText}"
+                                           Foreground="#CCCCCC"
+                                           FontSize="11"
+                                           TextWrapping="Wrap"/>
+                                <Button Content="Reset to Vanilla (Default)"
+                                        Command="{Binding SelectVanillaPlug}"
+                                        IsVisible="{Binding !IsVanillaPlugSelected}"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Center"
+                                        Background="#3E3E42"
+                                        Foreground="White"
+                                        Padding="6"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

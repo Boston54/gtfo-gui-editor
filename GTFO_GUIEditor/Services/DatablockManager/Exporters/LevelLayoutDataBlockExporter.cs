@@ -92,6 +92,18 @@ public class LevelLayoutDataBlockExporter : IDatablockExporter
         },
         ""Rotation"": {
           ""$ref"": ""#/$defs/GeoRotation""
+        },
+        ""NorthPlug"": {
+          ""type"": ""string""
+        },
+        ""EastPlug"": {
+          ""type"": ""string""
+        },
+        ""SouthPlug"": {
+          ""type"": ""string""
+        },
+        ""WestPlug"": {
+          ""type"": ""string""
         }
       },
       ""required"": [
@@ -718,7 +730,7 @@ public class LevelLayoutDataBlockExporter : IDatablockExporter
 
                     int rotVal = (int)Math.Round((((geoNode.RotationAngle % 360) + 360) % 360) / 90.0) % 4;
 
-                    geoOverridesArray.Add(new JsonObject
+                    var geoObj = new JsonObject
                     {
                         ["Position"] = new JsonObject
                         {
@@ -728,7 +740,11 @@ public class LevelLayoutDataBlockExporter : IDatablockExporter
                         ["Rotation"] = rotVal,
                         ["Geomorph"] = geoNode.PrefabPath,
                         ["Altitude"] = altVal
-                    });
+                    };
+
+                    SerializeGeoPlugs(gridState, geoNode, geoObj, level.ComplexType, usedComplexes);
+
+                    geoOverridesArray.Add(geoObj);
                 }
 
                 var extraComplexArray = new JsonArray();
@@ -1157,7 +1173,7 @@ public class LevelLayoutDataBlockExporter : IDatablockExporter
 
             int rotVal = (int)Math.Round((((geoNode.RotationAngle % 360) + 360) % 360) / 90.0) % 4;
 
-            geoOverridesArray.Add(new JsonObject
+            var geoObj = new JsonObject
             {
                 ["Position"] = new JsonObject
                 {
@@ -1167,7 +1183,11 @@ public class LevelLayoutDataBlockExporter : IDatablockExporter
                 ["Rotation"] = rotVal,
                 ["Geomorph"] = geoNode.PrefabPath,
                 ["Altitude"] = altVal
-            });
+            };
+
+            SerializeGeoPlugs(gridState, geoNode, geoObj, dim.ComplexType, usedComplexes);
+
+            geoOverridesArray.Add(geoObj);
         }
 
         var extraComplexArray = new JsonArray();
@@ -1399,5 +1419,50 @@ public class LevelLayoutDataBlockExporter : IDatablockExporter
         if (prefabPath.Contains("Service", StringComparison.OrdinalIgnoreCase)) return "Service";
         if (prefabPath.Contains("Tech", StringComparison.OrdinalIgnoreCase)) return "Tech";
         return fallback.ToString();
+    }
+
+    private static void SerializeGeoPlugs(LevelLayoutGridState gridState, PlacedGeomorphNode geoNode, JsonObject geoObj, ComplexType levelComplex, HashSet<string> usedComplexes)
+    {
+        var externalDoors = gridState.PlacedDoors
+            .Where(d => !d.IsInternal && d.Geomorph == geoNode)
+            .ToList();
+
+        var northDoor = externalDoors.FirstOrDefault(d => string.Equals(d.Direction, "Forwards", StringComparison.OrdinalIgnoreCase) || string.Equals(d.Direction, "North", StringComparison.OrdinalIgnoreCase));
+        var eastDoor = externalDoors.FirstOrDefault(d => string.Equals(d.Direction, "Right", StringComparison.OrdinalIgnoreCase) || string.Equals(d.Direction, "East", StringComparison.OrdinalIgnoreCase));
+        var southDoor = externalDoors.FirstOrDefault(d => string.Equals(d.Direction, "Backwards", StringComparison.OrdinalIgnoreCase) || string.Equals(d.Direction, "South", StringComparison.OrdinalIgnoreCase));
+        var westDoor = externalDoors.FirstOrDefault(d => string.Equals(d.Direction, "Left", StringComparison.OrdinalIgnoreCase) || string.Equals(d.Direction, "West", StringComparison.OrdinalIgnoreCase));
+
+        SerializeDoorPlug(geoObj, "NorthPlug", northDoor, levelComplex, usedComplexes);
+        SerializeDoorPlug(geoObj, "EastPlug", eastDoor, levelComplex, usedComplexes);
+        SerializeDoorPlug(geoObj, "SouthPlug", southDoor, levelComplex, usedComplexes);
+        SerializeDoorPlug(geoObj, "WestPlug", westDoor, levelComplex, usedComplexes);
+    }
+
+    private static void SerializeDoorPlug(JsonObject geoObj, string propertyName, PlacedDoorNode? door, ComplexType levelComplex, HashSet<string> usedComplexes)
+    {
+        if (door != null && !string.IsNullOrWhiteSpace(door.PlugPrefab) && !string.Equals(door.PlugPrefab, "Vanilla", StringComparison.OrdinalIgnoreCase))
+        {
+            string plugPath = PlugService.GetPlugPath(door.PlugPrefab);
+            geoObj[propertyName] = plugPath;
+
+            string? plugComp = PlugService.GetPlugComplex(door.PlugPrefab);
+            if (string.IsNullOrWhiteSpace(plugComp) && !string.IsNullOrWhiteSpace(plugPath))
+            {
+                plugComp = ExtractComplexName(plugPath, levelComplex);
+            }
+
+            if (!string.IsNullOrWhiteSpace(plugComp))
+            {
+                if (string.Equals(plugComp, "Gardens", StringComparison.OrdinalIgnoreCase) || string.Equals(plugComp, "Floodways", StringComparison.OrdinalIgnoreCase))
+                {
+                    plugComp = "Service";
+                }
+
+                if (!string.Equals(plugComp, levelComplex.ToString(), StringComparison.OrdinalIgnoreCase))
+                {
+                    usedComplexes.Add(plugComp);
+                }
+            }
+        }
     }
 }

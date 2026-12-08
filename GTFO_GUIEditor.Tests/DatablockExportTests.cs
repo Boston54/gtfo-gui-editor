@@ -244,7 +244,7 @@ public class DatablockExportTests
     }
 
     [Fact]
-    public void ChainedPuzzleExport_ContainsOnlyCreatedAlarms()
+    public void ChainedPuzzleExport_ContainsVanillaDcScansAndCreatedAlarms()
     {
         string tempDir = Path.Combine(Path.GetTempPath(), "GTFO_ChainedPuzzle_Export_Test_" + Guid.NewGuid().ToString("N"));
         try
@@ -254,9 +254,11 @@ public class DatablockExportTests
             vm.Alarms.Alarms.Clear();
             vm.Alarms.Alarms.Add(new AlarmBlock
             {
+                PersistentId = 100123,
                 Name = "Created Alarm",
                 PublicAlarmName = "Created Alarm"
             });
+            vm.Alarms.Alarms.Add(new AlarmBlock { PersistentId = 59, Name = "Imported DC Scan" });
 
             var context = new ExportContext(vm, tempDir);
             new ChainedPuzzleDataBlockExporter().Export(context);
@@ -264,8 +266,16 @@ public class DatablockExportTests
             var exported = JsonNode.Parse(File.ReadAllText(
                 Path.Combine(tempDir, "GameData_ChainedPuzzleDataBlock_bin.json")));
             var blocks = exported?["Blocks"]?.AsArray();
-            var block = Assert.Single(blocks!);
-            Assert.Equal("Created Alarm", block?["name"]?.GetValue<string>());
+            Assert.NotNull(blocks);
+            Assert.Equal(4, blocks.Count);
+            foreach (uint id in new uint[] { 59, 60, 61 })
+            {
+                var vanilla = Assert.Single(context.VanillaChainedPuzzleBlocks.Where(b => b["persistentID"]?.GetValue<uint>() == id));
+                var block = Assert.Single(blocks.Where(b => b?["persistentID"]?.GetValue<uint>() == id));
+                Assert.Equal(vanilla.ToJsonString(), block!.ToJsonString());
+            }
+            var alarm = Assert.Single(blocks.Where(b => b?["name"]?.GetValue<string>() == "Created Alarm"));
+            Assert.DoesNotContain(alarm!["persistentID"]!.GetValue<uint>(), new uint[] { 59, 60, 61 });
         }
         finally
         {
@@ -611,7 +621,7 @@ public class DatablockExportTests
             var rootNode = JsonNode.Parse(File.ReadAllText(fogPath));
             var blocks = rootNode?["Blocks"]?.AsArray();
             Assert.NotNull(blocks);
-            Assert.Equal(3, blocks.Count);
+            Assert.Equal(4, blocks.Count);
 
             var customFog = blocks.FirstOrDefault(b => b?["persistentID"]?.GetValue<uint>() == 500);
             Assert.NotNull(customFog);
@@ -624,6 +634,9 @@ public class DatablockExportTests
             var fog21 = blocks.FirstOrDefault(b => b?["persistentID"]?.GetValue<uint>() == 21);
             Assert.NotNull(fog21);
             Assert.Equal("Fog_ELEVATOR", fog21["name"]?.GetValue<string>());
+            var rainFog = blocks.FirstOrDefault(b => b?["persistentID"]?.GetValue<uint>() == 96);
+            Assert.NotNull(rainFog);
+            Assert.Equal("FOG_ELEVATOR_RAIN", rainFog["name"]?.GetValue<string>());
         }
         finally
         {
@@ -670,6 +683,41 @@ public class DatablockExportTests
             Assert.True(firstCat.ContainsKey("On"));
             Assert.True(firstCat.ContainsKey("Color"));
             Assert.True(firstCat.ContainsKey("IntensityMul"));
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir))
+            {
+                try { Directory.Delete(tempDir, true); } catch { }
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("  Expedition \"Alpha\"  ")]
+    [InlineData("12345")]
+    [InlineData("")]
+    public void DatablockExportService_ExpeditionPublicName_ExportsRawString(string name)
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), "GTFO_Export_Name_Test_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var mainVm = new MainWindowViewModel(autoReopenLastRundown: false);
+            var expedition = EditorDefaultsService.CreateDefaultExpedition("A", 1);
+            expedition.Descriptive.PublicName = name;
+            mainVm.Rundown.SelectedRundown!.TierA.Clear();
+            mainVm.Rundown.SelectedRundown!.TierA.Add(expedition);
+
+            var result = DatablockExportService.ExportAll(mainVm, tempDir);
+            Assert.True(result.Success, result.Message);
+
+            var rundown = JsonNode.Parse(File.ReadAllText(Path.Combine(tempDir, "GameData_RundownDataBlock_bin.json")));
+            var publicName = rundown!["Blocks"]![0]!["TierA"]![0]!["Descriptive"]!["PublicName"];
+            Assert.Equal(name, publicName!.GetValue<string>());
+
+            var textDb = JsonNode.Parse(File.ReadAllText(Path.Combine(tempDir, "GameData_TextDataBlock_bin.json")));
+            Assert.DoesNotContain(textDb!["Blocks"]!.AsArray(), block =>
+                block?["Description"]?.GetValue<string>() == "Expedition Public Name");
         }
         finally
         {

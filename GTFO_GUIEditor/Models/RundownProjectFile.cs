@@ -215,6 +215,7 @@ public class PlacedDoorNodeData
     [JsonPropertyName("aliasOverride")] public int AliasOverride { get; set; }
 
     [JsonPropertyName("aliasPrefixShortOverride")] public string AliasPrefixShortOverride { get; set; } = string.Empty;
+    [JsonPropertyName("plugPrefab")] public string? PlugPrefab { get; set; }
     [JsonPropertyName("turnOffAlarmOnTerminal")] public bool TurnOffAlarmOnTerminal { get; set; }
     [JsonPropertyName("terminalZone")] public int TerminalZone { get; set; }
     [JsonPropertyName("terminalIndex")] public int TerminalIndex { get; set; }

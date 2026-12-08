@@ -6,9 +6,15 @@ public class ChainedPuzzleDataBlockExporter : IDatablockExporter
 {
     public void Export(ExportContext context)
     {
+        foreach (var block in context.VanillaChainedPuzzleBlocks)
+        {
+            if (uint.TryParse(block["persistentID"]?.ToString(), out uint id) && id is 59 or 60 or 61)
+                context.ChainedPuzzleBlocks.Add(block);
+        }
+
         foreach (var alarm in context.MainVm.Alarms.Alarms)
         {
-            if (alarm == null) continue;
+            if (alarm == null || alarm.PersistentId is 59 or 60 or 61) continue;
 
             uint popId = 0;
             uint waveSettingsId = 0;

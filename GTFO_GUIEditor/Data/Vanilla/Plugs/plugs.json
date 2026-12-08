@@ -1,0 +1,616 @@
+﻿{
+    "mining": {
+        "env_plug_8mheight_elev12m_mining_with_gate_02.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_elev12m_mining_with_gate_02.prefab"
+        },
+        "env_plug_8mheight_elev12m_mining_with_gate_01_old.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_elev12m_mining_with_gate_01_old.prefab"
+        },
+        "env_plug_8mheight_elev12m_mining_with_gate_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_elev12m_mining_with_gate_01.prefab"
+        },
+        "env_plug_8mheight_elev12m_mining_02_2.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_elev12m_mining_02_2.prefab"
+        },
+        "env_plug_8mheight_elev12m_mining_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_elev12m_mining_01.prefab"
+        },
+        "env_plug_8mheight_elev6m_mining_with_gate_05.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_elev6m_mining_with_gate_05.prefab"
+        },
+        "env_plug_8mheight_elev6m_mining_with_gate_04.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_elev6m_mining_with_gate_04.prefab"
+        },
+        "env_plug_8mheight_elev6m_mining_with_gate_03_2.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_elev6m_mining_with_gate_03_2.prefab"
+        },
+        "env_plug_8mheight_elev6m_mining_with_gate_03.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_elev6m_mining_with_gate_03.prefab"
+        },
+        "env_plug_8mheight_elev6m_mining_with_gate_02.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_elev6m_mining_with_gate_02.prefab"
+        },
+        "env_plug_8mheight_elev6m_mining_with_gate_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_elev6m_mining_with_gate_01.prefab"
+        },
+        "env_plug_8mheight_elev6m_mining_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_elev6m_mining_01.prefab"
+        },
+        "env_plug_8mheight_cap_mining_reactor_01.PNG": {
+            "is_destroyed_gate": true,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_cap_mining_reactor_01.prefab"
+        },
+        "env_plug_8mheight_cap_mining_12.PNG": {
+            "is_destroyed_gate": true,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_cap_mining_12.prefab"
+        },
+        "env_plug_8mheight_cap_mining_11.PNG": {
+            "is_destroyed_gate": true,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_cap_mining_11.prefab"
+        },
+        "env_plug_8mheight_cap_mining_10.PNG": {
+            "is_destroyed_gate": true,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_cap_mining_10.prefab"
+        },
+        "env_plug_8mheight_cap_mining_09.PNG": {
+            "is_destroyed_gate": true,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_cap_mining_09.prefab"
+        },
+        "env_plug_8mheight_cap_mining_08.PNG": {
+            "is_destroyed_gate": true,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_cap_mining_08.prefab"
+        },
+        "env_plug_8mheight_cap_mining_07.PNG": {
+            "is_destroyed_gate": true,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_cap_mining_07.prefab"
+        },
+        "env_plug_8mheight_cap_mining_06.PNG": {
+            "is_destroyed_gate": true,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_cap_mining_06.prefab"
+        },
+        "env_plug_8mheight_cap_mining_05.PNG": {
+            "is_destroyed_gate": true,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_cap_mining_05.prefab"
+        },
+        "env_plug_8mheight_cap_mining_04.PNG": {
+            "is_destroyed_gate": true,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_cap_mining_04.prefab"
+        },
+        "env_plug_8mheight_cap_mining_03.PNG": {
+            "is_destroyed_gate": true,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_cap_mining_03.prefab"
+        },
+        "env_plug_8mheight_cap_mining_02.PNG": {
+            "is_destroyed_gate": true,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_cap_mining_02.prefab"
+        },
+        "env_plug_8mheight_cap_mining_01.PNG": {
+            "is_destroyed_gate": true,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_cap_mining_01.prefab"
+        },
+        "env_plug_8mheight_flat_mining_09.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_flat_mining_09.prefab"
+        },
+        "env_plug_8mheight_flat_mining_08.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_flat_mining_08.prefab"
+        },
+        "env_plug_8mheight_flat_mining_07.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_flat_mining_07.prefab"
+        },
+        "env_plug_8mheight_flat_mining_06.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_flat_mining_06.prefab"
+        },
+        "env_plug_8mheight_flat_mining_05.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_flat_mining_05.prefab"
+        },
+        "env_plug_8mheight_flat_mining_04.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_flat_mining_04.prefab"
+        },
+        "env_plug_8mheight_flat_mining_03.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_flat_mining_03.prefab"
+        },
+        "env_plug_8mheight_flat_mining_02.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_flat_mining_02.prefab"
+        },
+        "env_plug_8mheight_flat_mining_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_flat_mining_01.prefab"
+        },
+        "env_plug_8mheight_flat_mining_portal_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_flat_mining_portal_01.prefab"
+        },
+        "env_plug_8mheight_flat_mining_with_gate_03.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_flat_mining_with_gate_03.prefab"
+        },
+        "env_plug_8mheight_flat_mining_with_gate_02.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_flat_mining_with_gate_02.prefab"
+        },
+        "env_plug_8mheight_flat_mining_with_gate_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Mining/Plugs/env_plug_8mheight_flat_mining_with_gate_01.prefab"
+        },
+        "env_plug_8mheight_elev6m_02_with_gate.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Generic/Plugs/env_plug_8mheight_elev6m_02_with_gate.prefab"
+        },
+        "env_plug_8mheight_elev6m_03_with_gate.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Generic/Plugs/env_plug_8mheight_elev6m_03_with_gate.prefab"
+        },
+        "env_plug_8mheight_flat_02.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Generic/Plugs/env_plug_8mheight_flat_02.prefab"
+        },
+        "env_plug_8mheight_flat_02_with_gate.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Generic/Plugs/env_plug_8mheight_flat_02_with_gate.prefab"
+        },
+        "env_plug_8mheight_flat_03.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Generic/Plugs/env_plug_8mheight_flat_03.prefab"
+        },
+        "env_plug_8mheight_flat_03_transition_with_gate.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Generic/Plugs/env_plug_8mheight_flat_03_transition_with_gate.prefab"
+        },
+        "env_plug_8mheight_flat_03_with_gate.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Generic/Plugs/env_plug_8mheight_flat_03_with_gate.prefab"
+        },
+        "env_plug_8mheight_flat_04.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Generic/Plugs/env_plug_8mheight_flat_04.prefab"
+        },
+        "env_plug_8mheight_flat_04_with_gate.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Generic/Plugs/env_plug_8mheight_flat_04_with_gate.prefab"
+        },
+        "env_plug_8mheight_flat_04_with_gate_tutorial.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Generic/Plugs/env_plug_8mheight_flat_04_with_gate_tutorial.prefab"
+        },
+        "env_plug_8mheight_elev6m_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Generic/Plugs/env_plug_8mheight_elev6m_01.prefab"
+        },
+        "env_plug_8mheight_elev6m_01_with_gate.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Generic/Plugs/env_plug_8mheight_elev6m_01_with_gate.prefab"
+        },
+        "env_plug_8mheight_elev6m_01_with_gate_tutorial.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Generic/Plugs/env_plug_8mheight_elev6m_01_with_gate_tutorial.prefab"
+        },
+        "env_plug_8mheight_elev6m_02.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Generic/Plugs/env_plug_8mheight_elev6m_02.prefab"
+        }
+    },
+    "tech": {
+        "env_plug_8mheight_elev3m_tech_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_elev3m_tech_01.prefab"
+        },
+        "env_plug_8mheight_elev3m_tech_02.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": true,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_elev3m_tech_02.prefab"
+        },
+        "env_plug_8mheight_elev3m_tech_03.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_elev3m_tech_03.prefab"
+        },
+        "env_plug_8mheight_elev3m_with_gate_tech_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_elev3m_with_gate_tech_01.prefab"
+        },
+        "env_plug_8mheight_elev3m_with_gate_tech_02.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_elev3m_with_gate_tech_02.prefab"
+        },
+        "env_plug_8mheight_elev3m_with_gate_tech_03.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_elev3m_with_gate_tech_03.prefab"
+        },
+        "env_plug_8mheight_elev6m_tech_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_elev6m_tech_01.prefab"
+        },
+        "env_plug_8mheight_elev6m_tech_with_gate_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_elev6m_tech_with_gate_01.prefab"
+        },
+        "env_plug_8mheight_flat_tech_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_flat_tech_01.prefab"
+        },
+        "env_plug_8mheight_flat_tech_02.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "notes": "Centre part will generate prefabs using seeds",
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_flat_tech_02.prefab"
+        },
+        "env_plug_8mheight_flat_tech_03.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "notes": "Centre part will generate prefabs using seeds",
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_flat_tech_03.prefab"
+        },
+        "env_plug_8mheight_flat_tech_04.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_flat_tech_04.prefab"
+        },
+        "env_plug_8mheight_flat_tech_portal_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_flat_tech_portal_01.prefab"
+        },
+        "env_plug_8mheight_flat_tech_with_gate_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_flat_tech_with_gate_01.prefab"
+        },
+        "env_plug_8mheight_flat_tech_with_gate_02.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_flat_tech_with_gate_02.prefab"
+        },
+        "env_plug_8mheight_flat_tech_with_gate_03.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_flat_tech_with_gate_03.prefab"
+        },
+        "env_plug_8mheight_flat_tech_with_gate_04.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_flat_tech_with_gate_04.prefab"
+        },
+        "env_plug_8mheight_flat_tech_with_gate_05.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_flat_tech_with_gate_05.prefab"
+        },
+        "env_plug_8mheight_flat_tech_with_gate_06.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_flat_tech_with_gate_06.prefab"
+        },
+        "env_plug_8mheight_flat_tech_with_gate_06_NoFunctions.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_flat_tech_with_gate_06_NoFunctions.prefab"
+        },
+        "env_plug_8mheight_cap_tech_01.PNG": {
+            "is_destroyed_gate": true,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_cap_tech_01.prefab"
+        },
+        "env_plug_8mheight_cap_tech_02.PNG": {
+            "is_destroyed_gate": true,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_cap_tech_02.prefab"
+        },
+        "env_plug_8mheight_cap_tech_03.PNG": {
+            "is_destroyed_gate": true,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_cap_tech_03.prefab"
+        },
+        "env_plug_8mheight_cap_tech_04.PNG": {
+            "is_destroyed_gate": true,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_cap_tech_04.prefab"
+        },
+        "env_plug_8mheight_cap_lab_01.PNG": {
+            "is_destroyed_gate": true,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_cap_lab_01.prefab"
+        },
+        "env_plug_8mheight_elev6m_lab_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_elev6m_lab_01.prefab"
+        },
+        "env_plug_8mheight_cap_reactor_lab_01.PNG": {
+            "is_destroyed_gate": true,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_cap_reactor_lab_01.prefab"
+        },
+        "env_plug_8mheight_cap_lab_03.PNG": {
+            "is_destroyed_gate": true,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_cap_lab_03.prefab"
+        },
+        "env_plug_8mheight_cap_lab_02.PNG": {
+            "is_destroyed_gate": true,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Tech/Plugs/env_plug_8mheight_cap_lab_02.prefab"
+        }
+    },
+    "floodways": {
+        "env_plug_8mheight_elev5m_with_gate_floodways_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Service/Plugs/env_plug_8mheight_elev5m_with_gate_floodways_01.prefab"
+        },
+        "env_plug_8mheight_elev5m_floodways_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Service/Plugs/env_plug_8mheight_elev5m_floodways_01.prefab"
+        },
+        "env_plug_8mheight_cap_floodways_03.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Service/Plugs/env_plug_8mheight_cap_floodways_03.prefab"
+        },
+        "env_plug_8mheight_cap_floodways_02.PNG": {
+            "is_destroyed_gate": true,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Service/Plugs/env_plug_8mheight_cap_floodways_02.prefab"
+        },
+        "env_plug_8mheight_cap_floodways_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Service/Plugs/env_plug_8mheight_cap_floodways_01.prefab"
+        },
+        "env_plug_8mheight_flat_with_gate_gardens_02.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Service/Plugs/env_plug_8mheight_flat_with_gate_gardens_02.prefab"
+        },
+        "env_plug_8mheight_flat_with_gate_gardens_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Service/Plugs/env_plug_8mheight_flat_with_gate_gardens_01.prefab"
+        },
+        "env_plug_8mheight_flat_gardens_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Service/Plugs/env_plug_8mheight_flat_gardens_01.prefab"
+        },
+        "env_plug_8mheight_elev25dm_with_gate_gardens_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Service/Plugs/env_plug_8mheight_elev25dm_with_gate_gardens_01.prefab"
+        },
+        "env_plug_8mheight_elev25dm_gardens_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Service/Plugs/env_plug_8mheight_elev25dm_gardens_01.prefab"
+        },
+        "env_plug_8mheight_elev5m_gardens_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Service/Plugs/env_plug_8mheight_elev5m_gardens_01.prefab"
+        },
+        "env_plug_8mheight_cap_gardens_03.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Service/Plugs/env_plug_8mheight_cap_gardens_03.prefab"
+        },
+        "env_plug_8mheight_cap_gardens_02.PNG": {
+            "is_destroyed_gate": true,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Service/Plugs/env_plug_8mheight_cap_gardens_02.prefab"
+        },
+        "env_plug_8mheight_cap_gardens_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Service/Plugs/env_plug_8mheight_cap_gardens_01.prefab"
+        },
+        "env_plug_8mheight_flat_with_gate_floodways_02.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Service/Plugs/env_plug_8mheight_flat_with_gate_floodways_02.prefab"
+        },
+        "env_plug_8mheight_flat_with_gate_floodways_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Service/Plugs/env_plug_8mheight_flat_with_gate_floodways_01.prefab"
+        },
+        "env_plug_8mheight_flat_floodways_02.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Service/Plugs/env_plug_8mheight_flat_floodways_02.prefab"
+        },
+        "env_plug_8mheight_flat_floodways_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": true,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Service/Plugs/env_plug_8mheight_flat_floodways_01.prefab"
+        },
+        "env_plug_8mheight_elev25dm_with_gate_floodways_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Service/Plugs/env_plug_8mheight_elev25dm_with_gate_floodways_01.prefab"
+        },
+        "env_plug_8mheight_elev25dm_floodways_01.PNG": {
+            "is_destroyed_gate": false,
+            "is_open": false,
+            "has_navmesh_issues": false,
+            "path": "Assets/AssetPrefabs/Complex/Service/Plugs/env_plug_8mheight_elev25dm_floodways_01.prefab"
+        }
+    }
+}

@@ -127,7 +127,7 @@ TODO
 ## Resource Packs
 Resource packs can be distributed throughout a zone using the Zone Config panel. This can be accessed by clicking on any room in a zone and then swapping to the 'Zone' tab. From here, it can be found under the 'Resource Kit Uses' section.
 
-The first row of the matrix is the resource kit type - Medikit, Ammo, Tool, and Disinfect Packs. The values that you input in this row are the number of uses that will be placed in the zone (i.e., 4 means there will be 4 uses, or 80% total).
+The first row of the matrix is the number of each resource kit type - Medikit, Ammo, Tool, and Disinfect Packs. The values that you input in this row are the number of uses that will be placed in the zone (i.e., 4 means there will be 4 uses, or 80% total).
 
 The next three rows of the matrix are the weighted placements for the start, middle, and end of the zone, which determine where in the zone you would like the resources to spawn. Leaving them all at 0 means random placement.
 
@@ -252,6 +252,16 @@ The following files will be *exported* by the program, but will have no impact w
 **Tgb03** - Plugin Developer (LGTunerAdvanced) and Game Data Extraction
 
 **MasterBuilderMAC** - Application Developer
+
+---
+
+**Special Thanks To:**
+
+Ribbit
+
+GhostlyMire
+
+---
 
 ```
 This application is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0) license.

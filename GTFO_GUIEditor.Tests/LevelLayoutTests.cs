@@ -10,6 +10,22 @@ namespace GTFO_GUIEditor.Tests;
 
 public class LevelLayoutTests
 {
+    private static PlacedGeomorphNode ExpandNonSpawnTile(LevelLayoutViewModel vm, string prefab)
+    {
+        var spawn = vm.GridState.PlacedGeomorphs[0];
+        var door = spawn.Doors.First(d => d.Direction == "Forwards" && !d.IsConnected);
+        var tile = vm.GridState.ExpandFromDoor(door, prefab, DoorType.RoomDoor);
+        Assert.NotNull(tile);
+        return tile;
+    }
+
+    private static PlacedGeomorphNode InitializeNonSpawnTile(LevelLayoutViewModel vm, string prefab)
+    {
+        string elevatorPrefab = "Assets/AssetPrefabs/Complex/Mining/Geomorphs/geo_32x32_elevator_shaft_dig_site_04.prefab";
+        vm.GridState.InitializeStartingTile(elevatorPrefab, 0, 0);
+        return ExpandNonSpawnTile(vm, prefab);
+    }
+
     [Fact]
     public void LevelLayoutBlock_DefaultsAndClone_WorkCorrectly()
     {
@@ -1000,7 +1016,7 @@ public class LevelLayoutTests
     {
         var vm = new LevelLayoutViewModel();
         string multiAreaGeo = "Assets/AssetPrefabs/Complex/Mining/Geomorphs/Digsite/geo_64x64_mining_dig_site_AS_01.prefab";
-        vm.GridState.InitializeStartingTile(multiAreaGeo, 0, 0);
+        InitializeNonSpawnTile(vm, multiAreaGeo);
 
         var internalDoor = vm.GridState.PlacedDoors.FirstOrDefault(d => d.IsInternal && (d.AreaFrom == 1 || d.AreaTo == 1));
         Assert.NotNull(internalDoor);
@@ -1559,13 +1575,14 @@ public class LevelLayoutTests
         var vm = new LevelLayoutViewModel();
         string elevatorPrefab = "Assets/AssetPrefabs/Complex/Mining/Geomorphs/geo_32x32_elevator_shaft_dig_site_04.prefab";
         vm.GridState.InitializeStartingTile(elevatorPrefab, 0, 0);
+        var tile = ExpandNonSpawnTile(vm, elevatorPrefab);
 
         Assert.True(vm.CanAddSecondaryDoor);
         Assert.True(vm.CanAddOverloadDoor);
         Assert.False(vm.GridState.HasSecondaryDoor);
         Assert.False(vm.GridState.HasOverloadDoor);
 
-        var rightDoor = vm.GridState.PlacedDoors.First(d => d.Direction == "Right");
+        var rightDoor = tile.Doors.First(d => d.Direction == "Right");
         vm.OpenDoorExpansionDialog(rightDoor);
 
         Assert.True(vm.IsPickingGeomorphForDoor);
@@ -1586,9 +1603,9 @@ public class LevelLayoutTests
         Assert.False(vm.CanAddSecondaryDoor);
         Assert.True(vm.CanAddOverloadDoor);
 
-        // Try expanding South door as another Secondary Door
-        var southDoor = vm.GridState.PlacedDoors.First(d => d.Direction == "Backwards" && !d.IsConnected);
-        vm.OpenDoorExpansionDialog(southDoor);
+        // Try expanding North door as another Secondary Door
+        var northDoor = tile.Doors.First(d => d.Direction == "Forwards" && !d.IsConnected);
+        vm.OpenDoorExpansionDialog(northDoor);
         Assert.False(vm.CanAddSecondaryDoor);
         Assert.True(vm.CanAddOverloadDoor);
 
@@ -1604,9 +1621,9 @@ public class LevelLayoutTests
         bool overloadConfirmed = vm.ConfirmDoorExpansion();
         Assert.True(overloadConfirmed);
 
-        Assert.True(southDoor.IsOverloadDoor);
-        Assert.Equal("#00F2FF", southDoor.DoorBrush);
-        Assert.Contains("[Overload Door]", southDoor.TooltipText);
+        Assert.True(northDoor.IsOverloadDoor);
+        Assert.Equal("#00F2FF", northDoor.DoorBrush);
+        Assert.Contains("[Overload Door]", northDoor.TooltipText);
         Assert.True(vm.GridState.HasOverloadDoor);
         Assert.False(vm.CanAddOverloadDoor);
         Assert.False(vm.CanAddSecondaryDoor);
@@ -1617,7 +1634,7 @@ public class LevelLayoutTests
     {
         var vm = new LevelLayoutViewModel();
         string multiAreaGeo = "Assets/AssetPrefabs/Complex/Mining/Geomorphs/Digsite/geo_64x64_mining_dig_site_AS_01.prefab";
-        vm.GridState.InitializeStartingTile(multiAreaGeo, 0, 0);
+        InitializeNonSpawnTile(vm, multiAreaGeo);
 
         var internalDoor1 = vm.GridState.PlacedDoors.First(d => d.IsInternal && (d.AreaFrom == 1 || d.AreaTo == 1));
         var internalDoor2 = vm.GridState.PlacedDoors.First(d => d.IsInternal && (d.AreaFrom == 2 || d.AreaTo == 2));
@@ -1785,9 +1802,7 @@ public class LevelLayoutTests
     {
         var vm = new LevelLayoutViewModel();
         string multiAreaGeo = "Assets/AssetPrefabs/Complex/Mining/Geomorphs/Digsite/geo_64x64_mining_dig_site_AS_01.prefab";
-        vm.GridState.InitializeStartingTile(multiAreaGeo, 0, 0);
-
-        var geo = vm.GridState.PlacedGeomorphs[0];
+        var geo = InitializeNonSpawnTile(vm, multiAreaGeo);
         var door0To1 = vm.GridState.PlacedDoors.First(d => d.IsInternal && (d.AreaFrom == 0 && d.AreaTo == 1 || d.AreaFrom == 1 && d.AreaTo == 0));
         var door0To2 = vm.GridState.PlacedDoors.First(d => d.IsInternal && (d.AreaFrom == 0 && d.AreaTo == 2 || d.AreaFrom == 2 && d.AreaTo == 0));
 
@@ -2191,9 +2206,10 @@ public class LevelLayoutTests
         };
 
         var vm = new LevelLayoutViewModel(new ObservableCollection<ComplexResourceSetBlock> { set }, new List<LevelLayoutBlock> { level });
+        var tile = ExpandNonSpawnTile(vm, level.ElevatorTile);
 
         // First Main Door expansion to the East
-        var eastDoor = vm.GridState.PlacedDoors.First(d => d.Direction == "Right");
+        var eastDoor = tile.Doors.First(d => d.Direction == "Right");
         vm.OpenDoorExpansionDialog(eastDoor);
         Assert.True(vm.IsPickingGeomorphForDoor);
 
@@ -2206,7 +2222,7 @@ public class LevelLayoutTests
         Assert.Equal("#CCCCCC", eastDoor.DoorBrush);
 
         // Second Main Door expansion to the West (multiple Main doors allowed!)
-        var westDoor = vm.GridState.PlacedDoors.First(d => d.Direction == "Left");
+        var westDoor = tile.Doors.First(d => d.Direction == "Left");
         vm.OpenDoorExpansionDialog(westDoor);
         Assert.True(vm.IsPickingGeomorphForDoor);
 
@@ -2226,7 +2242,7 @@ public class LevelLayoutTests
     {
         var vm = new LevelLayoutViewModel();
         string multiAreaPrefab = "Assets/AssetPrefabs/Complex/Mining/Geomorphs/Digsite/geo_64x64_mining_dig_site_AS_01.prefab";
-        vm.GridState.InitializeStartingTile(multiAreaPrefab, 0, 0);
+        InitializeNonSpawnTile(vm, multiAreaPrefab);
 
         var internalDoor = vm.GridState.PlacedDoors.FirstOrDefault(d => d.IsInternal && !d.IsConnected);
         Assert.NotNull(internalDoor);
@@ -2313,6 +2329,7 @@ public class LevelLayoutTests
         };
 
         var vm = new LevelLayoutViewModel(new ObservableCollection<ComplexResourceSetBlock> { set }, new List<LevelLayoutBlock> { level });
+        var tile = ExpandNonSpawnTile(vm, level.ElevatorTile);
 
         // Initially with level selected and no sector doors:
         Assert.True(vm.HasSelectedLevel);
@@ -2321,7 +2338,7 @@ public class LevelLayoutTests
         Assert.False(vm.HasOverloadSector);
 
         // Expand with Secondary Door to East
-        var eastDoor = vm.GridState.PlacedDoors.First(d => d.Direction == "Right");
+        var eastDoor = tile.Doors.First(d => d.Direction == "Right");
         vm.OpenDoorExpansionDialog(eastDoor);
         vm.IsExpansionSecondaryDoor = true;
         Assert.True(vm.ConfirmDoorExpansion());
@@ -2331,7 +2348,7 @@ public class LevelLayoutTests
         Assert.False(vm.HasOverloadSector);
 
         // Expand with Overload Door to West
-        var westDoor = vm.GridState.PlacedDoors.First(d => d.Direction == "Left");
+        var westDoor = tile.Doors.First(d => d.Direction == "Left");
         vm.OpenDoorExpansionDialog(westDoor);
         vm.IsExpansionOverloadDoor = true;
         Assert.True(vm.ConfirmDoorExpansion());
@@ -2451,12 +2468,13 @@ public class LevelLayoutTests
 
         var vm = new LevelLayoutViewModel(new ObservableCollection<ComplexResourceSetBlock> { set }, new List<LevelLayoutBlock> { level });
         vm.SelectedLevel = level;
+        var tile = ExpandNonSpawnTile(vm, level.ElevatorTile);
 
         // Elevator room is in Zone 0 (Main Sector)
         Assert.Equal("Zone 20", level.GetZoneDisplayName(0));
 
         // Expand Secondary door -> New geomorph placed in Secondary Sector, Zone 0
-        var eastDoor = vm.GridState.PlacedDoors.First(d => d.Direction == "Right");
+        var eastDoor = tile.Doors.First(d => d.Direction == "Right");
         vm.OpenDoorExpansionDialog(eastDoor);
         vm.IsExpansionSecondaryDoor = true;
         Assert.True(vm.ConfirmDoorExpansion());
@@ -2767,7 +2785,7 @@ public class LevelLayoutTests
     {
         var vm = new LevelLayoutViewModel();
         string multiAreaGeo = "Assets/AssetPrefabs/Complex/Mining/Geomorphs/Digsite/geo_64x64_mining_dig_site_AS_01.prefab";
-        vm.GridState.InitializeStartingTile(multiAreaGeo, 0, 0);
+        InitializeNonSpawnTile(vm, multiAreaGeo);
 
         var internalDoor = vm.GridState.PlacedDoors.FirstOrDefault(d => d.IsInternal);
         Assert.NotNull(internalDoor);
@@ -2800,7 +2818,7 @@ public class LevelLayoutTests
     {
         var vm = new LevelLayoutViewModel();
         string multiAreaGeo = "Assets/AssetPrefabs/Complex/Mining/Geomorphs/Digsite/geo_64x64_mining_dig_site_AS_01.prefab";
-        vm.GridState.InitializeStartingTile(multiAreaGeo, 0, 0);
+        InitializeNonSpawnTile(vm, multiAreaGeo);
 
         var internalDoor = vm.GridState.PlacedDoors.FirstOrDefault(d => d.IsInternal);
         Assert.NotNull(internalDoor);
@@ -3376,6 +3394,22 @@ public class LevelLayoutTests
         Assert.Equal(new List<int> { 0, 1 }, vm.GridState.GetZonesForSector(SectorType.Main));
         Assert.Equal(new List<int> { 0, 1 }, vm.GridState.GetZonesForSector(SectorType.Secondary));
         Assert.Equal(new List<int> { 0, 1 }, vm.GridState.GetZonesForSector(SectorType.Overload));
+    }
+
+    [Fact]
+    public void ZoneIndexing_NewerNearbyZoneDoesNotRenumberOlderZone()
+    {
+        var grid = new LevelLayoutGridState();
+        string prefab = "Assets/AssetPrefabs/Complex/Mining/Geomorphs/geo_32x32_elevator_shaft_dig_site_04.prefab";
+        grid.InitializeStartingTile(prefab, 0, 0);
+        var root = grid.PlacedGeomorphs[0];
+        var north = grid.ExpandFromDoor(grid.PlacedDoors.First(d => d.Geomorph == root && d.Direction == "Forwards"), prefab, DoorType.RoomDoor)!;
+        var middle = grid.ExpandFromDoor(grid.PlacedDoors.First(d => d.Geomorph == north && d.Direction == "Forwards"), prefab, DoorType.RoomDoor)!;
+        var older = grid.ExpandFromDoor(grid.PlacedDoors.First(d => d.Geomorph == middle && d.Direction == "Forwards"), prefab, DoorType.SecurityDoor)!;
+        Assert.Equal(1, older.GetRoomZone(0));
+        var newer = grid.ExpandFromDoor(grid.PlacedDoors.First(d => d.Geomorph == north && d.Direction == "Right"), prefab, DoorType.SecurityDoor)!;
+        Assert.Equal(1, older.GetRoomZone(0));
+        Assert.Equal(2, newer.GetRoomZone(0));
     }
 
     [Fact]

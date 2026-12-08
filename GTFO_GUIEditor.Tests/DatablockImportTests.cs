@@ -141,11 +141,13 @@ public class DatablockImportTests : IDisposable
         Assert.Single(importedVm.Lighting.Blocks);
         Assert.Equal((uint)505, importedVm.Lighting.Blocks[0].PersistentId);
 
-        Assert.Equal(2, importedVm.FogSettings.Blocks.Count);
+        Assert.Equal(3, importedVm.FogSettings.Blocks.Count);
         Assert.Contains(importedVm.FogSettings.Blocks, block =>
             block.PersistentId == 606 && block.Name == "Test Custom Fog");
         Assert.Contains(importedVm.FogSettings.Blocks, block =>
             block.PersistentId == 1 && block.Name == "FOG_ELEVATOR");
+        Assert.Contains(importedVm.FogSettings.Blocks, block =>
+            block.PersistentId == 96 && block.Name == "FOG_ELEVATOR_RAIN");
     }
 
     [Fact]

@@ -57,20 +57,22 @@
                             <RadioButton Content="Security Door"
                                          GroupName="RoomExpansionDoorTypeGroup"
                                          IsChecked="{Binding IsRoomExpansionSecurityDoor, Mode=TwoWay}"
+                                         IsEnabled="{Binding CanExpandRoomWithSecurityDoor}"
                                          Foreground="{Binding Appearance.SecurityDoorColor}"/>
                             <RadioButton Content="Main Door"
                                          GroupName="RoomExpansionDoorTypeGroup"
                                          IsChecked="{Binding IsRoomExpansionMainDoor, Mode=TwoWay}"
+                                         IsEnabled="{Binding CanExpandRoomWithSecurityDoor}"
                                          Foreground="{Binding Appearance.MainDoorColor}"/>
                             <RadioButton Content="Secondary Door"
                                          GroupName="RoomExpansionDoorTypeGroup"
                                          IsChecked="{Binding IsRoomExpansionSecondaryDoor, Mode=TwoWay}"
-                                         IsEnabled="{Binding CanAddSecondaryDoor}"
+                                         IsEnabled="{Binding CanExpandRoomWithSecondaryDoor}"
                                          Foreground="{Binding Appearance.SecondaryDoorColor}"/>
                             <RadioButton Content="Overload Door"
                                          GroupName="RoomExpansionDoorTypeGroup"
                                          IsChecked="{Binding IsRoomExpansionOverloadDoor, Mode=TwoWay}"
-                                         IsEnabled="{Binding CanAddOverloadDoor}"
+                                         IsEnabled="{Binding CanExpandRoomWithOverloadDoor}"
                                          Foreground="{Binding Appearance.OverloadDoorColor}"/>
                         </StackPanel>
                     </StackPanel>

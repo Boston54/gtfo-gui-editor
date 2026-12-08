@@ -741,6 +741,7 @@ public class DimensionConfigTests
             level.SetDimension(dim);
             exportVm.LevelLayout.Levels.Clear();
             exportVm.LevelLayout.Levels.Add(level);
+            exportVm.Rundown.SelectedRundown!.TierA[0].LevelLayoutData = level.PersistentId;
 
             DatablockExportService.ExportAll(exportVm, tempDir);
 

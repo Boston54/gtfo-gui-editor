@@ -321,10 +321,6 @@ public class RundownDataBlockExporter : IDatablockExporter
 
             if (expObj.TryGetPropertyValue("Descriptive", out var descNode) && descNode is JsonObject descObj)
             {
-                if (!string.IsNullOrWhiteSpace(exp.Descriptive?.PublicName))
-                {
-                    descObj["PublicName"] = context.SynthesizeText(exp.Descriptive.PublicName, "Expedition Public Name");
-                }
                 string description = matchingLevel?.LevelRef.Description ?? exp.Descriptive?.ExpeditionDescription ?? string.Empty;
                 string intel = matchingLevel?.LevelRef.WardenIntel ?? exp.Descriptive?.RoleplayedWardenIntel ?? string.Empty;
                 if (!string.IsNullOrWhiteSpace(description))

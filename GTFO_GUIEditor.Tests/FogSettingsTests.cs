@@ -178,7 +178,7 @@ public class FogSettingsTests
             new FogSettingsDataBlockExporter().Export(context);
 
             var elevatorFog = Assert.Single(context.FogSettingsBlocks.Where(block =>
-                block["persistentID"]?.GetValue<uint>() == FogSettingsService.ElevatorFogPersistentId));
+                uint.TryParse(block["persistentID"]?.ToString(), out var id) && id == FogSettingsService.ElevatorFogPersistentId));
             Assert.Equal(FogSettingsService.ElevatorFogName, elevatorFog["name"]?.GetValue<string>());
 
             var exported = JsonNode.Parse(File.ReadAllText(Path.Combine(tempDir, "GameData_FogSettingsDataBlock_bin.json")));

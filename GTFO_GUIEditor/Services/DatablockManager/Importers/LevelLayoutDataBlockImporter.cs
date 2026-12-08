@@ -571,6 +571,7 @@ public class LevelLayoutDataBlockImporter : IDatablockImporter
         var mainLgTunerObj = JsonNode.Parse(mainLgTunerJson) as JsonObject;
         var mainGeoOverrides = mainLgTunerObj?["GeoOverrides"] as JsonArray;
         var mainZoneOverrides = mainLgTunerObj?["ZoneOverrides"] as JsonArray;
+        var allGeoOverrides = new List<JsonObject>();
 
         // Place Elevator Root Tile
         string elevatorTile = level.ElevatorTile;
@@ -592,6 +593,7 @@ public class LevelLayoutDataBlockImporter : IDatablockImporter
             foreach (var gNode in mainGeoOverrides)
             {
                 if (gNode is not JsonObject gObj) continue;
+                allGeoOverrides.Add(gObj);
                 PlaceGeomorphFromOverride(gridState, gObj);
             }
         }
@@ -613,6 +615,7 @@ public class LevelLayoutDataBlockImporter : IDatablockImporter
                     foreach (var gNode in secGeoOverrides)
                     {
                         if (gNode is not JsonObject gObj) continue;
+                        allGeoOverrides.Add(gObj);
                         PlaceGeomorphFromOverride(gridState, gObj);
                     }
                 }
@@ -636,6 +639,7 @@ public class LevelLayoutDataBlockImporter : IDatablockImporter
                     foreach (var gNode in thirdGeoOverrides)
                     {
                         if (gNode is not JsonObject gObj) continue;
+                        allGeoOverrides.Add(gObj);
                         PlaceGeomorphFromOverride(gridState, gObj);
                     }
                 }
@@ -676,6 +680,7 @@ public class LevelLayoutDataBlockImporter : IDatablockImporter
 
         // 7. Auto-connect adjacent external doors
         ConnectAdjacentDoors(gridState);
+        ApplyGeoOverridePlugs(gridState, allGeoOverrides);
 
         // 8. Configure Zone Security Doors, Blood Doors, Alarms, and Progression Puzzles
         foreach (var (sector, zonesArray, _) in sectorZoneList)
@@ -1204,6 +1209,16 @@ public class LevelLayoutDataBlockImporter : IDatablockImporter
             ConnectAdjacentDoors(gridState);
         }
 
+        if (dimGeoOverrides != null)
+        {
+            var dimGeoList = new List<JsonObject>();
+            foreach (var gNode in dimGeoOverrides)
+            {
+                if (gNode is JsonObject gObj) dimGeoList.Add(gObj);
+            }
+            ApplyGeoOverridePlugs(gridState, dimGeoList);
+        }
+
         gridState.UpdateRoomNumbers();
         gridState.RecalculateSecurityDoorConstraints();
         gridState.UpdateRoomHighlightStates();
@@ -1394,6 +1409,60 @@ public class LevelLayoutDataBlockImporter : IDatablockImporter
 
         var geoNode = gridState.CreateGeomorphNode(prefab, gridX, gridY, initialAreaIndex: -1, rotationAngle: rotAngle, altitude: alt);
         gridState.PlacedGeomorphs.Add(geoNode);
+    }
+
+    private static void ApplyGeoOverridePlugs(LevelLayoutGridState gridState, IEnumerable<JsonObject> geoOverrides)
+    {
+        if (geoOverrides == null) return;
+
+        foreach (var gObj in geoOverrides)
+        {
+            if (gObj == null) continue;
+
+            int posX = gObj["Position"]?["x"]?.GetValue<int>() ?? 0;
+            int posZ = gObj["Position"]?["z"]?.GetValue<int>() ?? 0;
+            int gridX = posX;
+            int gridY = -posZ;
+
+            var geo = gridState.PlacedGeomorphs.FirstOrDefault(g => g.GridX == gridX && g.GridY == gridY);
+            if (geo == null) continue;
+
+            var externalDoors = gridState.PlacedDoors
+                .Where(d => !d.IsInternal && d.Geomorph == geo)
+                .ToList();
+
+            ApplyDoorPlugFromOverride(externalDoors, "NorthPlug", "Forwards", "North", gObj);
+            ApplyDoorPlugFromOverride(externalDoors, "EastPlug", "Right", "East", gObj);
+            ApplyDoorPlugFromOverride(externalDoors, "SouthPlug", "Backwards", "South", gObj);
+            ApplyDoorPlugFromOverride(externalDoors, "WestPlug", "Left", "West", gObj);
+        }
+    }
+
+    private static void ApplyDoorPlugFromOverride(List<PlacedDoorNode> externalDoors, string plugPropertyName, string dirName1, string dirName2, JsonObject gObj)
+    {
+        if (gObj.TryGetPropertyValue(plugPropertyName, out var plugNode) && plugNode != null)
+        {
+            string? plugVal = plugNode.ToString();
+            if (!string.IsNullOrWhiteSpace(plugVal))
+            {
+                string? resolvedName = PlugService.ResolvePlugPrefabName(plugVal);
+                if (!string.IsNullOrWhiteSpace(resolvedName))
+                {
+                    var door = externalDoors.FirstOrDefault(d =>
+                        string.Equals(d.Direction, dirName1, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(d.Direction, dirName2, StringComparison.OrdinalIgnoreCase));
+
+                    if (door != null)
+                    {
+                        door.PlugPrefab = resolvedName;
+                        if (door.ConnectedDoor != null)
+                        {
+                            door.ConnectedDoor.PlugPrefab = resolvedName;
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private void ProcessSectorZoneSettingsAndRooms(

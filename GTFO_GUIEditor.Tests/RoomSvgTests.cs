@@ -12,6 +12,16 @@ namespace GTFO_GUIEditor.Tests;
 
 public class RoomSvgTests
 {
+    private static PlacedGeomorphNode ExpandNonSpawnTile(LevelLayoutViewModel vm)
+    {
+        const string prefab = "Assets/AssetPrefabs/Complex/Mining/Geomorphs/geo_32x32_elevator_shaft_dig_site_04.prefab";
+        var spawn = vm.GridState.PlacedGeomorphs[0];
+        var door = spawn.Doors.First(d => d.Direction == "Forwards" && !d.IsConnected);
+        var tile = vm.GridState.ExpandFromDoor(door, prefab, DoorType.RoomDoor);
+        Assert.NotNull(tile);
+        return tile;
+    }
+
     [Fact]
     public void LoadMetadata_DeserializesMeshWithVerticesAndIndices()
     {
@@ -775,7 +785,8 @@ public class RoomSvgTests
         var lightingConfigs = new System.Collections.ObjectModel.ObservableCollection<LightSettingsBlock> { lighting1, lighting2 };
 
         var vm = new LevelLayoutViewModel(lightingConfigs: lightingConfigs);
-        var door = vm.GridState.PlacedDoors.FirstOrDefault(d => !d.IsInternal && (d.Direction == "Forwards" || d.Direction.Contains("Forward")));
+        var tile = ExpandNonSpawnTile(vm);
+        var door = tile.Doors.FirstOrDefault(d => !d.IsInternal && d.Direction == "Forwards" && !d.IsConnected);
         Assert.NotNull(door);
 
         vm.OpenDoorExpansionDialog(door);
@@ -1227,14 +1238,15 @@ public class RoomSvgTests
         };
 
         var vm = new LevelLayoutViewModel(new ObservableCollection<ComplexResourceSetBlock> { set }, new List<LevelLayoutBlock> { level });
+        var tile = ExpandNonSpawnTile(vm);
 
         // Add 2 Main Doors expanding east and west
-        var eastDoor = vm.GridState.PlacedDoors.First(d => d.Direction == "Right");
+        var eastDoor = tile.Doors.First(d => d.Direction == "Right");
         vm.OpenDoorExpansionDialog(eastDoor);
         vm.IsExpansionMainDoor = true;
         Assert.True(vm.ConfirmDoorExpansion());
 
-        var westDoor = vm.GridState.PlacedDoors.First(d => d.Direction == "Left");
+        var westDoor = tile.Doors.First(d => d.Direction == "Left");
         vm.OpenDoorExpansionDialog(westDoor);
         vm.IsExpansionMainDoor = true;
         Assert.True(vm.ConfirmDoorExpansion());
@@ -1309,6 +1321,7 @@ public class RoomSvgTests
         };
 
         var vm = new LevelLayoutViewModel(new ObservableCollection<ComplexResourceSetBlock> { set }, new List<LevelLayoutBlock> { level });
+        var tile = ExpandNonSpawnTile(vm);
 
         // Initially no secondary or overload doors
         Assert.False(vm.HasSecondaryDoor);
@@ -1316,7 +1329,7 @@ public class RoomSvgTests
         Assert.False(vm.HasSectorDoors);
 
         // Expand east with Secondary Door
-        var eastDoor = vm.GridState.PlacedDoors.First(d => d.Direction == "Right");
+        var eastDoor = tile.Doors.First(d => d.Direction == "Right");
         vm.OpenDoorExpansionDialog(eastDoor);
         vm.IsExpansionSecondaryDoor = true;
         Assert.True(vm.ConfirmDoorExpansion());
@@ -1326,7 +1339,7 @@ public class RoomSvgTests
         Assert.True(vm.HasSectorDoors);
 
         // Expand west with Overload Door
-        var westDoor = vm.GridState.PlacedDoors.First(d => d.Direction == "Left");
+        var westDoor = tile.Doors.First(d => d.Direction == "Left");
         vm.OpenDoorExpansionDialog(westDoor);
         vm.IsExpansionOverloadDoor = true;
         Assert.True(vm.ConfirmDoorExpansion());
@@ -1350,7 +1363,7 @@ public class RoomSvgTests
         vm.CloseEditRoomDialog();
 
         // Delete the geomorph placed to the East (Secondary Door)
-        var secondaryGeo = vm.GridState.PlacedGeomorphs.First(g => g.GridX == 1);
+        var secondaryGeo = eastDoor.ConnectedDoor!.Geomorph!;
         var secRoom = secondaryGeo.Rooms.First();
         vm.OnRoomClicked(secRoom);
         vm.RequestDeleteGeomorph();
@@ -1370,7 +1383,7 @@ public class RoomSvgTests
         vm.CloseEditRoomDialog();
 
         // Delete the geomorph placed to the West (Overload Door)
-        var overloadGeo = vm.GridState.PlacedGeomorphs.First(g => g.GridX == -1);
+        var overloadGeo = westDoor.ConnectedDoor!.Geomorph!;
         var ovRoom = overloadGeo.Rooms.First();
         vm.OnRoomClicked(ovRoom);
         vm.RequestDeleteGeomorph();

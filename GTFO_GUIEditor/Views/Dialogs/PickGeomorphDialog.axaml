@@ -205,20 +205,22 @@
                                         <RadioButton Content="Security Door"
                                                      GroupName="ExpansionDoorTypeGroup"
                                                      IsChecked="{Binding IsExpansionSecurityDoor, Mode=TwoWay}"
+                                                     IsEnabled="{Binding CanExpandWithSecurityDoor}"
                                                      Foreground="{Binding Appearance.SecurityDoorColor}"/>
                                         <RadioButton Content="Main Door"
                                                      GroupName="ExpansionDoorTypeGroup"
                                                      IsChecked="{Binding IsExpansionMainDoor, Mode=TwoWay}"
+                                                     IsEnabled="{Binding CanExpandWithSecurityDoor}"
                                                      Foreground="{Binding Appearance.MainDoorColor}"/>
                                         <RadioButton Content="Secondary Door"
                                                      GroupName="ExpansionDoorTypeGroup"
                                                      IsChecked="{Binding IsExpansionSecondaryDoor, Mode=TwoWay}"
-                                                     IsEnabled="{Binding CanAddSecondaryDoor}"
+                                                     IsEnabled="{Binding CanExpandWithSecondaryDoor}"
                                                      Foreground="{Binding Appearance.SecondaryDoorColor}"/>
                                         <RadioButton Content="Overload Door"
                                                      GroupName="ExpansionDoorTypeGroup"
                                                      IsChecked="{Binding IsExpansionOverloadDoor, Mode=TwoWay}"
-                                                     IsEnabled="{Binding CanAddOverloadDoor}"
+                                                     IsEnabled="{Binding CanExpandWithOverloadDoor}"
                                                      Foreground="{Binding Appearance.OverloadDoorColor}"/>
                                     </StackPanel>
                                 </StackPanel>

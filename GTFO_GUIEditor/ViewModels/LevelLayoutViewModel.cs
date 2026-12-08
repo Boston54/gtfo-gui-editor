@@ -1209,8 +1209,21 @@ public class LevelLayoutViewModel : ViewModelBase
     public PlacedDoorNode? SelectedDoorForExpansion
     {
         get => _selectedDoorForExpansion;
-        set => SetField(ref _selectedDoorForExpansion, value);
+        set
+        {
+            if (SetField(ref _selectedDoorForExpansion, value))
+            {
+                OnPropertyChanged(nameof(CanExpandWithSecurityDoor));
+                OnPropertyChanged(nameof(CanExpandWithSecondaryDoor));
+                OnPropertyChanged(nameof(CanExpandWithOverloadDoor));
+            }
+        }
     }
+
+    public bool CanExpandWithSecurityDoor => !IsViewingReality || _selectedDoorForExpansion?.Geomorph == null ||
+        GridState.PlacedGeomorphs.FirstOrDefault() != _selectedDoorForExpansion.Geomorph;
+    public bool CanExpandWithSecondaryDoor => CanExpandWithSecurityDoor && CanAddSecondaryDoor;
+    public bool CanExpandWithOverloadDoor => CanExpandWithSecurityDoor && CanAddOverloadDoor;
 
     public string ExpansionDirectionText
     {
@@ -1490,8 +1503,21 @@ public class LevelLayoutViewModel : ViewModelBase
     public PlacedDoorNode? SelectedRoomDoorForExpansion
     {
         get => _selectedRoomDoorForExpansion;
-        set => SetField(ref _selectedRoomDoorForExpansion, value);
+        set
+        {
+            if (SetField(ref _selectedRoomDoorForExpansion, value))
+            {
+                OnPropertyChanged(nameof(CanExpandRoomWithSecurityDoor));
+                OnPropertyChanged(nameof(CanExpandRoomWithSecondaryDoor));
+                OnPropertyChanged(nameof(CanExpandRoomWithOverloadDoor));
+            }
+        }
     }
+
+    public bool CanExpandRoomWithSecurityDoor => !IsViewingReality || _selectedRoomDoorForExpansion?.Geomorph == null ||
+        GridState.PlacedGeomorphs.FirstOrDefault() != _selectedRoomDoorForExpansion.Geomorph;
+    public bool CanExpandRoomWithSecondaryDoor => CanExpandRoomWithSecurityDoor && CanAddSecondaryDoor;
+    public bool CanExpandRoomWithOverloadDoor => CanExpandRoomWithSecurityDoor && CanAddOverloadDoor;
 
     public string RoomExpansionGeomorphName
     {
@@ -1654,14 +1680,7 @@ public class LevelLayoutViewModel : ViewModelBase
             }
             else
             {
-                if (door.IsZoneBoundary)
-                {
-                    OpenEditDoorDialog(door);
-                }
-                else
-                {
-                    StatusText = "Geomorph door is connected.";
-                }
+                OpenEditDoorDialog(door);
             }
         }
     }
@@ -1682,6 +1701,9 @@ public class LevelLayoutViewModel : ViewModelBase
         RoomExpansionErrorMessage = string.Empty;
         OnPropertyChanged(nameof(CanAddSecondaryDoor));
         OnPropertyChanged(nameof(CanAddOverloadDoor));
+        OnPropertyChanged(nameof(CanExpandRoomWithSecurityDoor));
+        OnPropertyChanged(nameof(CanExpandRoomWithSecondaryDoor));
+        OnPropertyChanged(nameof(CanExpandRoomWithOverloadDoor));
         OnPropertyChanged(nameof(IsRoomExpansionToNewZone));
         OnPropertyChanged(nameof(ShowRoomExpansionLighting));
         IsExpandingRoom = true;
@@ -1692,6 +1714,12 @@ public class LevelLayoutViewModel : ViewModelBase
         if (SelectedRoomDoorForExpansion == null)
         {
             RoomExpansionErrorMessage = "No door selected for expansion.";
+            return false;
+        }
+
+        if (SelectedRoomExpansionDoorType != DoorType.RoomDoor && !CanExpandRoomWithSecurityDoor)
+        {
+            RoomExpansionErrorMessage = "Cannot expand from the spawn tile with a security door.";
             return false;
         }
 
@@ -1749,6 +1777,13 @@ public class LevelLayoutViewModel : ViewModelBase
         set => SetField(ref _isEditingDoor, value);
     }
 
+    private int _selectedEditDoorTabIndex;
+    public int SelectedEditDoorTabIndex
+    {
+        get => _selectedEditDoorTabIndex;
+        set => SetField(ref _selectedEditDoorTabIndex, value);
+    }
+
     public PlacedDoorNode? EditingDoor
     {
         get => _editingDoor;
@@ -1762,25 +1797,190 @@ public class LevelLayoutViewModel : ViewModelBase
                 OnPropertyChanged(nameof(SelectedDoorAlarmOption));
                 OnPropertyChanged(nameof(EditingDoorAliasOverride));
                 OnPropertyChanged(nameof(EditingDoorAliasPrefixShortOverride));
+                OnPropertyChanged(nameof(IsEditingSecurityDoor));
+                OnPropertyChanged(nameof(IsEditingPlugSupportedDoor));
+                OnPropertyChanged(nameof(ShowEditDoorTabs));
+                OnPropertyChanged(nameof(ShowSecurityDoorOnly));
+                OnPropertyChanged(nameof(ShowPlugsOnly));
                 UpdateAvailableDoorTerminalZones();
             }
         }
     }
 
-    public string EditingDoorTitle => EditingDoor != null
-        ? $"Edit Door - {EditingDoorTypeDisplayName}"
-        : "Edit Door";
+    public bool IsEditingSecurityDoor => EditingDoor != null && (EditingDoor.IsZoneBoundary || EditingDoor.IsSecurityDoor || EditingDoor.IsMainDoor || EditingDoor.IsSecondaryDoor || EditingDoor.IsOverloadDoor);
+    public bool IsEditingPlugSupportedDoor => EditingDoor != null && !EditingDoor.IsInternal && EditingDoor.IsConnected;
+    public bool ShowEditDoorTabs => IsEditingSecurityDoor && IsEditingPlugSupportedDoor;
+    public bool ShowSecurityDoorOnly => IsEditingSecurityDoor && !IsEditingPlugSupportedDoor;
+    public bool ShowPlugsOnly => !IsEditingSecurityDoor && IsEditingPlugSupportedDoor;
+
+    public string EditingDoorTitle
+    {
+        get
+        {
+            if (EditingDoor == null) return "Edit Door";
+            if (IsEditingSecurityDoor)
+                return $"Edit Door - {EditingDoorTypeDisplayName}";
+            return "Edit Room Door - Plugs";
+        }
+    }
 
     public string EditingDoorTypeDisplayName
     {
         get
         {
-            if (EditingDoor == null) return "Security Door";
+            if (EditingDoor == null) return "Door";
             if (EditingDoor.IsSecondaryDoor) return "Secondary Door";
             if (EditingDoor.IsOverloadDoor) return "Overload Door";
             if (EditingDoor.IsMainDoor) return "Main Door";
             if (EditingDoor.IsSecurityDoor) return "Security Door";
-            return "Security Door";
+            return "Room Door";
+        }
+    }
+
+    // --- Door Plugs State & Properties ---
+    private List<PlugOption> _allPlugs = new();
+    private ObservableCollection<PlugOption> _filteredMiningPlugs = new();
+    public ObservableCollection<PlugOption> FilteredMiningPlugs => _filteredMiningPlugs;
+
+    private ObservableCollection<PlugOption> _filteredTechPlugs = new();
+    public ObservableCollection<PlugOption> FilteredTechPlugs => _filteredTechPlugs;
+
+    private ObservableCollection<PlugOption> _filteredGardensPlugs = new();
+    public ObservableCollection<PlugOption> FilteredGardensPlugs => _filteredGardensPlugs;
+
+    public PlugOption VanillaPlugOption { get; } = PlugService.CreateVanillaOption();
+
+    private string _plugSearchText = string.Empty;
+    public string PlugSearchText
+    {
+        get => _plugSearchText;
+        set
+        {
+            if (SetField(ref _plugSearchText, value))
+            {
+                FilterPlugs();
+            }
+        }
+    }
+
+    private int _selectedPlugComplexTabIndex;
+    public int SelectedPlugComplexTabIndex
+    {
+        get => _selectedPlugComplexTabIndex;
+        set => SetField(ref _selectedPlugComplexTabIndex, value);
+    }
+
+    private PlugOption? _selectedPlugOption;
+    public PlugOption? SelectedPlugOption
+    {
+        get => _selectedPlugOption;
+        set
+        {
+            if (value == null) return;
+            if (SetField(ref _selectedPlugOption, value))
+            {
+                if (EditingDoor != null)
+                {
+                    if (value.IsVanilla || string.IsNullOrWhiteSpace(value.PrefabName))
+                    {
+                        EditingDoor.PlugPrefab = null;
+                    }
+                    else
+                    {
+                        EditingDoor.PlugPrefab = value.PrefabName;
+                    }
+                }
+                OnPropertyChanged(nameof(IsVanillaPlugSelected));
+                OnPropertyChanged(nameof(SelectedPlugOptionPreview));
+            }
+        }
+    }
+
+    public bool IsVanillaPlugSelected => SelectedPlugOption == null || SelectedPlugOption.IsVanilla;
+    public PlugOption SelectedPlugOptionPreview => SelectedPlugOption ?? VanillaPlugOption;
+
+    public void SelectVanillaPlug()
+    {
+        SelectedPlugOption = VanillaPlugOption;
+    }
+
+    public void SelectPlug(PlugOption? plug)
+    {
+        SelectedPlugOption = plug ?? VanillaPlugOption;
+    }
+
+    private void EnsurePlugsLoaded()
+    {
+        if (_allPlugs.Count == 0)
+        {
+            _allPlugs = PlugService.LoadPlugs();
+        }
+    }
+
+    private void InitializePlugSelection()
+    {
+        EnsurePlugsLoaded();
+        _plugSearchText = string.Empty;
+        OnPropertyChanged(nameof(PlugSearchText));
+        FilterPlugs();
+
+        if (EditingDoor == null || string.IsNullOrWhiteSpace(EditingDoor.PlugPrefab) || string.Equals(EditingDoor.PlugPrefab, "Vanilla", StringComparison.OrdinalIgnoreCase))
+        {
+            _selectedPlugOption = VanillaPlugOption;
+        }
+        else
+        {
+            var match = _allPlugs.FirstOrDefault(p =>
+                string.Equals(p.PrefabName, EditingDoor.PlugPrefab, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(p.ImageName, EditingDoor.PlugPrefab, StringComparison.OrdinalIgnoreCase));
+
+            _selectedPlugOption = match ?? VanillaPlugOption;
+
+            if (match != null)
+            {
+                if (string.Equals(match.Complex, "Mining", StringComparison.OrdinalIgnoreCase))
+                    SelectedPlugComplexTabIndex = 0;
+                else if (string.Equals(match.Complex, "Tech", StringComparison.OrdinalIgnoreCase))
+                    SelectedPlugComplexTabIndex = 1;
+                else if (string.Equals(match.Complex, "Gardens", StringComparison.OrdinalIgnoreCase))
+                    SelectedPlugComplexTabIndex = 2;
+            }
+        }
+
+        OnPropertyChanged(nameof(SelectedPlugOption));
+        OnPropertyChanged(nameof(IsVanillaPlugSelected));
+        OnPropertyChanged(nameof(SelectedPlugOptionPreview));
+    }
+
+    private void FilterPlugs()
+    {
+        _filteredMiningPlugs.Clear();
+        _filteredTechPlugs.Clear();
+        _filteredGardensPlugs.Clear();
+
+        string query = _plugSearchText.Trim();
+
+        foreach (var plug in _allPlugs)
+        {
+            bool matches = string.IsNullOrEmpty(query) ||
+                plug.DisplayName.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                plug.PrefabName.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                (plug.Notes != null && plug.Notes.Contains(query, StringComparison.OrdinalIgnoreCase));
+
+            if (!matches) continue;
+
+            if (string.Equals(plug.Complex, "Mining", StringComparison.OrdinalIgnoreCase))
+            {
+                _filteredMiningPlugs.Add(plug);
+            }
+            else if (string.Equals(plug.Complex, "Tech", StringComparison.OrdinalIgnoreCase))
+            {
+                _filteredTechPlugs.Add(plug);
+            }
+            else if (string.Equals(plug.Complex, "Gardens", StringComparison.OrdinalIgnoreCase))
+            {
+                _filteredGardensPlugs.Add(plug);
+            }
         }
     }
 
@@ -2023,6 +2223,8 @@ public class LevelLayoutViewModel : ViewModelBase
         UpdateAvailableDoorTerminalZones();
         UpdateAvailableDoorCandidateZones();
         SelectedDoorCandidateZonePlacement = door.ProgressionPuzzleCandidateZones.FirstOrDefault();
+        InitializePlugSelection();
+        SelectedEditDoorTabIndex = 0;
     }
 
     public void CloseEditDoorDialog()
@@ -2030,6 +2232,10 @@ public class LevelLayoutViewModel : ViewModelBase
         IsEditingDoor = false;
         EditingDoor = null;
         SelectedDoorCandidateZonePlacement = null;
+        _selectedPlugOption = null;
+        OnPropertyChanged(nameof(SelectedPlugOption));
+        OnPropertyChanged(nameof(IsVanillaPlugSelected));
+        OnPropertyChanged(nameof(SelectedPlugOptionPreview));
     }
 
     public void AddDoorCandidateZone()
@@ -3567,6 +3773,10 @@ public class LevelLayoutViewModel : ViewModelBase
         OnPropertyChanged(nameof(CanAddSecondaryDoor));
         OnPropertyChanged(nameof(CanAddOverloadDoor));
 
+        OnPropertyChanged(nameof(CanExpandWithSecurityDoor));
+        OnPropertyChanged(nameof(CanExpandWithSecondaryDoor));
+        OnPropertyChanged(nameof(CanExpandWithOverloadDoor));
+
         _availableExpansionGeomorphs.Clear();
 
         var addedPrefabs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -3646,6 +3856,12 @@ public class LevelLayoutViewModel : ViewModelBase
         if (_selectedDoorForExpansion == null)
         {
             ExpansionErrorMessage = "No door selected for expansion.";
+            return false;
+        }
+
+        if (SelectedExpansionDoorType != DoorType.RoomDoor && !CanExpandWithSecurityDoor)
+        {
+            ExpansionErrorMessage = "Cannot expand from the elevator with a security door.";
             return false;
         }
 

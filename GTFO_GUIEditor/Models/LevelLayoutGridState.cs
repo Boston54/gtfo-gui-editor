@@ -1346,6 +1346,59 @@ public class LevelLayoutGridState : INotifyPropertyChanged
             }
         }
 
+        // The traversal identifies connected zones, but its order is spatial rather than creation order.
+        // Sort those zones by their previous indices before compacting them within each sector.
+        var oldZones = PlacedGeomorphs
+            .SelectMany(geo => geo.GeneratedRooms.Select(area => new
+            {
+                Key = (geo.Id, area),
+                Sector = geo.GetRoomSector(area),
+                Zone = geo.GetRoomZone(area)
+            }))
+            .Where(room => roomZones.ContainsKey(room.Key))
+            .ToList();
+        if (!oldZones.Any(room => room.Key == (rootGeo.Id, 0)))
+        {
+            oldZones.Add(new { Key = (rootGeo.Id, 0), Sector = SectorType.Main, Zone = 0 });
+        }
+        var orderedZones = oldZones
+            .GroupBy(room => (Sector: roomSectors[room.Key], Zone: roomZones[room.Key]))
+            .GroupBy(group => group.Key.Sector);
+        var traversalRemap = new Dictionary<(SectorType Sector, int Zone), int>();
+        foreach (var sectorGroups in orderedZones)
+        {
+            int index = 0;
+            foreach (var group in sectorGroups
+                         .OrderBy(g => g.Key.Sector == SectorType.Main && g.Key.Zone == 0 ? -1 :
+                             g.Where(r => r.Sector == g.Key.Sector).Select(r => r.Zone).DefaultIfEmpty(int.MaxValue).Min())
+                         .ThenBy(g => g.Key.Zone))
+            {
+                traversalRemap[group.Key] = index++;
+            }
+        }
+
+        var remappedConnections = new Dictionary<string, (PlacedDoorNode d1, PlacedDoorNode? d2)>();
+        foreach (var pair in primaryZoneConnections.Values)
+        {
+            var first = pair.d1;
+            var second = pair.d2;
+            var firstKey = (first.Geomorph!.Id, first.AreaFrom);
+            var secondKey = second != null
+                ? (second.Geomorph!.Id, second.AreaFrom)
+                : (first.Geomorph.Id, first.AreaTo);
+            if (!roomZones.ContainsKey(firstKey) || !roomZones.ContainsKey(secondKey)) continue;
+            var firstSector = roomSectors[firstKey];
+            var secondSector = roomSectors[secondKey];
+            var key = GetZonePairKey(firstSector, traversalRemap[(firstSector, roomZones[firstKey])],
+                secondSector, traversalRemap[(secondSector, roomZones[secondKey])]);
+            remappedConnections[key] = pair;
+        }
+        primaryZoneConnections = remappedConnections;
+        foreach (var key in roomZones.Keys.ToList())
+        {
+            roomZones[key] = traversalRemap[(roomSectors[key], roomZones[key])];
+        }
+
         var zoneRemap = new Dictionary<(SectorType Sector, int Zone), (SectorType Sector, int Zone)>();
         foreach (var geo in PlacedGeomorphs)
         {
@@ -2386,6 +2439,7 @@ public class LevelLayoutGridState : INotifyPropertyChanged
                 ChainedPuzzleToSolve = door.ChainedPuzzleToSolve,
                 AliasOverride = door.AliasOverride,
                 AliasPrefixShortOverride = door.AliasPrefixShortOverride,
+                PlugPrefab = door.PlugPrefab,
                 TurnOffAlarmOnTerminal = door.TurnOffAlarmOnTerminal,
                 TerminalZone = door.TerminalZone,
                 TerminalIndex = door.TerminalIndex,
@@ -2715,6 +2769,7 @@ public class LevelLayoutGridState : INotifyPropertyChanged
                     ChainedPuzzleToSolve = dData.ChainedPuzzleToSolve,
                     AliasOverride = dData.AliasOverride,
                     AliasPrefixShortOverride = dData.AliasPrefixShortOverride ?? string.Empty,
+                    PlugPrefab = dData.PlugPrefab,
                     TurnOffAlarmOnTerminal = dData.TurnOffAlarmOnTerminal,
                     TerminalZone = dData.TerminalZone,
                     TerminalIndex = dData.TerminalIndex,

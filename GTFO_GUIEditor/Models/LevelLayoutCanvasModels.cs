@@ -34,6 +34,7 @@ public class PlacedDoorNode : INotifyPropertyChanged
     private uint _chainedPuzzleToSolve;
     private int _aliasOverride;
     private string _aliasPrefixShortOverride = string.Empty;
+    private string? _plugPrefab;
     private bool _turnOffAlarmOnTerminal;
     private int _terminalZone;
     private int _terminalIndex;
@@ -559,6 +560,21 @@ public class PlacedDoorNode : INotifyPropertyChanged
                 if (ConnectedDoor != null && ConnectedDoor.AliasPrefixShortOverride != val)
                 {
                     ConnectedDoor.AliasPrefixShortOverride = val;
+                }
+            }
+        }
+    }
+
+    public string? PlugPrefab
+    {
+        get => _plugPrefab;
+        set
+        {
+            if (SetField(ref _plugPrefab, value))
+            {
+                if (ConnectedDoor != null && ConnectedDoor.PlugPrefab != value)
+                {
+                    ConnectedDoor.PlugPrefab = value;
                 }
             }
         }
