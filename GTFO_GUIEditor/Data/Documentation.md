@@ -77,9 +77,9 @@ TODO
 
 # Alarms & Enemy Waves
 ## Alarms & Scans
-Alarms / scans can be attached to any type of security door to require the players to complete scan(s) before unlocking the door. They are both implemented through the Alarms tab, and are differentiated by the `Spawns Enemies` checkbox.
+Alarms and scans can be attached to any type of security door to require the players to complete scan(s) before unlocking the door. They are both implemented through the Alarms tab, and are differentiated by the `Spawns Enemies` checkbox.
 
-After an alarm has been implemented, users can add alarms to a security door by clicking on it and setting the `Alarm` dropdown value in the Door settings popup.
+After an alarm has been implemented, users can apply this alarm to a security door by clicking on it and setting the `Alarm` dropdown value in the Door settings popup.
 
 To create an alarm, the Alarms tab can be opened and a new alarm can be created by clicking the `+ Create New Alarm` button. This opens three options:
 
@@ -91,7 +91,7 @@ To create an alarm, the Alarms tab can be opened and a new alarm can be created 
 
 The number and frequency of enemy spawns can be configured through the `Population Points & Ramp` section.
 
-Some common types of alarms can be created as follows:
+Some common types of alarms can be created by setting the configs as follows:
 
 | Alarm Type | Settings |
 | --- | --- |
@@ -156,6 +156,9 @@ TODO
 TODO
 
 # Dimensions
+## Dimensions
+TODO
+
 ## Snatcher Boxes
 Snatcher boxes are a special type of dimension that snatchers teleport players to when they 'snatch' them. Without snatcher boxes being added to an expedition, snatchers will not work as intended.
 
@@ -166,16 +169,52 @@ TODO
 
 # Events
 ## Introduction
-TODO
+Events are usable to trigger various actions in the game, and can be configured to be triggered by a wide range of conditions.
+
+Events are defined by many fields, including the type of event (what should happen), a delay before the event will be executed after the condition is triggered, the Dimension/Layer/Zone for the event to occur in, etc.
+
+Users can also define Warden Intel for an event, which defines on-screen text to show to players when the event is triggered.
+
+More config options will be displayed based on the event type that is selected.
+
+The most commonly used events are door events and objective events.
 
 ## Door Events
-TODO
+Events can be added to any type of Security door to configure what events should be executed when various triggers are met. They can be added by clicking on the security door to access the Door Settings, and scrolling down to the Door Events section.
+
+Note that not all of the door settings are actually intended for use with the door, but rather for use with the zone that the door belongs to.
+For example, Events On Portal Warp is intended for use with the zone that contains a Portal tile.
+
+The following are all triggers in the door settings:
+* **Events On Portal Warp** - Events to trigger when a portal scan is completed inside this zone, for use with the R6B1/R6D1 portal geomorph.
+* **Events On Approach Door** - Events to trigger when a player gets close to the door. Commonly used for dialogue or ambush enemy spawns.
+* **Events On Unlock Door** - Events to trigger when the door is unlocked. There are many ways that a door can be unlocked.
+* **Events On Open Door** - Events to trigger when the door is opened.
+* **Events On Door Scan Start** - Events to trigger when the alarm on this door is started.
+* **Events On Door Scan Done** - Events to trigger when the alarm on this door is completed.
+* **Events On Boss Death** - Events to trigger when an enemy considered to be a 'boss' dies. In vanilla, this is limited for use with the R6D1 Kraken, making it unusable for anything else.
+* **Events On Trigger** - Events to trigger when a player approaches an object using triggers that are pre-defined in the prefabs. If you are looking to use triggers for events, AdvancedWardenObjective can be enabled in the Modded tab to allow users to place triggers anywhere in an expedition.
 
 ## Objective Events
-TODO
+Objective events can be added to a sector to define events to execute on objective-based triggers. These are configurable through the Sector settings by clicking on the sector at the top of the Level Layout view.
 
-## Other Events
-TODO
+Note that all of the event triggers also have a separate section for users to define waves to be started on the trigger. This is equivalent to using a SpawnEnemyWave event type.
+
+The following event triggers are available for use in all sectors:
+* **Waves On Activate** - Events to trigger when the objective is 'activated'. This means different things based on the objective type.
+* **Waves On Goto Win** - Events to trigger as soon as the 'goto win' phase begins, which is after all objectives have been completed in this sector.
+
+The following event trigger is available for use only in the Main sector:
+* **Events On Elevator Land** - Events to trigger as soon as the players are ejected from the elevator at the start of the expedition.
+
+## AWO
+AdvancedWardenObjective can be enabled in the Modded tab to add a LOT more event types to the list of available events.
+
+AWO also adds the ability to drag and drop triggers into the level layout view, which allow users to add events that will trigger on collision, interaction, or when looked at.
+
+When AWO is enabled, it adds a sidebar to the level layout view that can be expanded to view the different shapes of event triggers. After dragging-and-dropping an event trigger into the level, it can be clicked on to configure.
+
+`Tip: You can see the meaning of every field by hovering the label.`
 
 # Sounds
 TODO
@@ -247,6 +286,8 @@ The following files will be *exported* by the program, but will have no impact w
 * `GameSetupDataBlock`
 
 # Credits
+**This App Was Created By:**
+
 **Boston54** - Application Developer
 
 **Tgb03** - Plugin Developer (LGTunerAdvanced) and Game Data Extraction
