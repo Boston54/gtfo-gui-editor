@@ -47,7 +47,6 @@ public class MainWindowViewModel : ViewModelBase
 
     public DocumentationViewModel Documentation { get; }
     public SoundsViewModel Sounds { get; }
-    public GeomorphsViewModel Geomorphs { get; }
     public AlarmsViewModel Alarms { get; }
     public ConsumablesViewModel Consumables { get; }
     public LightingViewModel Lighting { get; }
@@ -265,7 +264,6 @@ public class MainWindowViewModel : ViewModelBase
 
         Documentation = new DocumentationViewModel();
         Sounds = new SoundsViewModel();
-        Geomorphs = new GeomorphsViewModel();
         Alarms = new AlarmsViewModel();
         Consumables = new ConsumablesViewModel();
         Lighting = new LightingViewModel();

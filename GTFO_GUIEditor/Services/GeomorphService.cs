@@ -6,7 +6,6 @@ using System.Linq;
 using System.Text.Json;
 using Avalonia.Media.Imaging;
 using GTFO_GUIEditor.Models;
-using GTFO_GUIEditor.ViewModels;
 
 namespace GTFO_GUIEditor.Services;
 
@@ -916,41 +915,5 @@ public static class GeomorphService
         }
 
         return list;
-    }
-
-    public static List<GeomorphComplexViewModel> BuildHierarchy(IEnumerable<GeomorphEntry> entries)
-    {
-        var result = new List<GeomorphComplexViewModel>();
-        var entriesList = entries.ToList();
-
-        var complexGroups = entriesList.GroupBy(e => e.Complex);
-        foreach (var complexGroup in complexGroups)
-        {
-            string complexName = complexGroup.Key;
-            int complexId = complexGroup.FirstOrDefault()?.ComplexId ?? 0;
-            var complexVm = new GeomorphComplexViewModel(complexName, complexId);
-
-            var subComplexGroups = complexGroup.GroupBy(e => e.SubComplex);
-            foreach (var subComplexGroup in subComplexGroups)
-            {
-                string subComplexName = subComplexGroup.Key;
-                string subComplexKey = subComplexGroup.FirstOrDefault()?.SubComplexKey ?? string.Empty;
-                var subComplexVm = new GeomorphSubComplexViewModel(subComplexName, subComplexKey);
-
-                var categoryGroups = subComplexGroup.GroupBy(e => e.Category);
-                foreach (var catGroup in categoryGroups)
-                {
-                    string catName = catGroup.Key;
-                    var catVm = new GeomorphCategoryViewModel(catName, catGroup);
-                    subComplexVm.Categories.Add(catVm);
-                }
-
-                complexVm.SubComplexes.Add(subComplexVm);
-            }
-
-            result.Add(complexVm);
-        }
-
-        return result;
     }
 }

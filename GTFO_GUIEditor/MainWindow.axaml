@@ -136,9 +136,6 @@
                 <TabItem Header="Enemies">
                     <views:EnemiesView DataContext="{Binding Enemies}"/>
                 </TabItem>
-                <TabItem Header="Geomorphs">
-                    <views:GeomorphsView DataContext="{Binding Geomorphs}"/>
-                </TabItem>
                 <TabItem Header="Sounds">
                     <views:SoundsView DataContext="{Binding Sounds}"/>
                 </TabItem>
@@ -147,6 +144,9 @@
                 </TabItem>
                 <TabItem Header="Modded">
                     <views:ModdedView DataContext="{Binding Modded}"/>
+                </TabItem>
+                <TabItem Header="Useful">
+                    <views:UsefulView/>
                 </TabItem>
             </TabControl>
         </Grid>

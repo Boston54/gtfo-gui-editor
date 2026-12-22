@@ -358,8 +358,6 @@ public class SettingsTests : IDisposable
         vm.CloseSettings();
         vm.Enemies.PopulationSearchText = "striker";
         vm.Enemies.GroupSearchText = "group";
-        vm.Geomorphs.SearchText = "mining";
-        vm.Geomorphs.SelectedComplexTabIndex = 1;
         vm.Sounds.SearchText = "event";
         if (vm.Documentation.DisplayTabs.Count > 1)
         {

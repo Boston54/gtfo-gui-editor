@@ -1,10 +1,5 @@
 ﻿# TODO List:
 ## Features
-* **Forced Plugs**
-  * fields in LGTA are NorthPlug, EastPlug, SouthPlug, WestPlug. empty for no override
-* **Legacy Geomorphs tab**
-  * At least rework this tab so the users can still browse the screenshots and read the tips, or possibly even just remove the tab all together. This was designed for the legacy system of inputting a geomorph's file path manually but is no longer needed.
-  * Maybe its an idea to make a 'references' tab or something which links to pages like this for ease-of-access to them
 * **Missing fields from Level config (from Rundown datablock)**
   * MLSLevelKit (wtf is this), EnemyPopulation (idk), ScoutWaveSettings, ScoutWavePopulation, VanityItemsDropData, the whole GearPicker system
   * EnvironmentWetness and DustColor as well, but maybe put these in the Dimension config under Reality to keep consistency between dimensions
@@ -38,11 +33,8 @@
 * Room expansion from the elevator tile should not be able to be a security door
 * The `ActivateHSU` objective in the test level just shits itself when you finish the interaction on it, its likely that just about every objective is cooked but they are untested
 * The Rundown tier `Scale` value does not look the same in-game as it does in the editor when there is only one level in the tier - the editor has it look centered even when a non-zero value is entered, but in-game, it is offset by that value.
-* Zones are being assigned the wrong index when created
-  * Zones should be assigned the index in order of creation, not based on where they are in the level.
 * The margins in the user docs are slightly too far out and text can get cut off. Both vertical and horizontal
 * The AWO events that use ChainedPuzzles by index are currently using the Alarm types as inputs, so are not working properly.
-* The name of an expedition should not be synthesised into a TextDB object; the field expects a raw string input.
 * When a geomorph connector is a security door, nothing is stopping users from changing the plug to be an open room divider
 
 ## Modded Support

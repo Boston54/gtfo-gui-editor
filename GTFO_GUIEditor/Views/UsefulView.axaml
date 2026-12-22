@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+             x:Class="GTFO_GUIEditor.Views.UsefulView">
+    <Grid RowDefinitions="Auto,*" Margin="10">
+        <Border Grid.Row="0" Background="#252526" Padding="12" Margin="0,0,0,10" CornerRadius="4">
+            <StackPanel Spacing="4">
+                <TextBlock Text="Useful External Resources" FontWeight="Bold" FontSize="15" Foreground="#E0E0E0"/>
+                <TextBlock Text="This page exists as a collection of links to community-made resources that were created as a reference for rundown developers. All credit goes to their creators/maintainers." Foreground="#888888" FontSize="12" TextWrapping="Wrap"/>
+                <TextBlock Text="Click the &#x1F517; button beside the names to open the resource in a browser." Foreground="#888888" FontSize="12" TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+        
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="12">
+                <Border Background="#252526" BorderBrush="#3E3E42" BorderThickness="1" CornerRadius="4" Padding="14">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Resources" FontWeight="Bold" FontSize="13" Foreground="#E0E0E0"/>
+                        <Separator Background="#333333"/>
+
+                        <Border Background="#1E1E1E" BorderBrush="#333333" BorderThickness="1" CornerRadius="4" Padding="10">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="All Geomorphs">
+                                    <HyperlinkButton NavigateUri="https://docs.google.com/document/d/1iSYUASlQSaP6l7PD3HszsXSAxJ-wb8MAVwYxb9xW92c" Padding="0" Margin="4,0,4,0" VerticalAlignment="Bottom" FontWeight="SemiBold" FontSize="13">&#x1F517;</HyperlinkButton>
+                                    <TextBlock Text="by ProjectZaero and GhostlyMire" Foreground="#888888" FontSize="13" TextWrapping="Wrap"/>
+                                </TextBlock>
+                                <TextBlock Text="All Geomorphs is a comprehensive collection of most of the game's geomorphs, organised by complex and subcomplex. It contains information about where the tiles are used in vanilla, which objectives they have built-in interactions with, known navmesh issues, etc.&#x0a;It also contains detailed information for how the game's level generation functions if you would like to know more."
+                                           FontSize="12"
+                                           Foreground="#AAAAAA"
+                                           TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="#1E1E1E" BorderBrush="#333333" BorderThickness="1" CornerRadius="4" Padding="10">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="ModdingTFO Helpful">
+                                    <HyperlinkButton NavigateUri="https://docs.google.com/document/d/1x5ZPwsHm1Lk9p6USFnq1svIEceEuuK5LPLLB4bQuIj0" Padding="0" Margin="4,0,4,0" VerticalAlignment="Bottom" FontWeight="SemiBold" FontSize="13">&#x1F517;</HyperlinkButton>
+                                    <TextBlock Text="by Amorously" Foreground="#888888" FontSize="13" TextWrapping="Wrap"/>
+                                </TextBlock>
+                                <TextBlock Text="This page effectively serves as a wiki to a bunch of other helpful documents, but itself also contains some basic information about enemy IDs, item IDs, etc."
+                                           FontSize="12"
+                                           Foreground="#AAAAAA"
+                                           TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

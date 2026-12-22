@@ -80,4 +80,10 @@
       </None>
     </ItemGroup>
 
+    <ItemGroup>
+      <Compile Update="Views\UsefulView.axaml.cs">
+        <DependentUpon>UsefulView.axaml</DependentUpon>
+      </Compile>
+    </ItemGroup>
+
 </Project>

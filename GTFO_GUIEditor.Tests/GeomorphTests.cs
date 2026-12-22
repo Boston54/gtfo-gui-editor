@@ -4,7 +4,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using GTFO_GUIEditor.Models;
 using GTFO_GUIEditor.Services;
-using GTFO_GUIEditor.ViewModels;
 using Xunit;
 
 namespace GTFO_GUIEditor.Tests;
@@ -59,89 +58,6 @@ public class GeomorphTests
         Assert.Equal("img-0001.png", first.ImageName);
         Assert.True(first.HasImage);
         Assert.NotEmpty(first.Description);
-    }
-
-    [Fact]
-    public void BuildHierarchy_BuildsThreeLevelsCorrectly()
-    {
-        var geomorphs = GeomorphService.LoadGeomorphs();
-        var hierarchy = GeomorphService.BuildHierarchy(geomorphs);
-
-        Assert.Equal(3, hierarchy.Count); // Mining, Tech, Service
-
-        var mining = hierarchy.First(c => c.Name == "Mining");
-        Assert.Equal(1, mining.ComplexId);
-        Assert.Equal(3, mining.SubComplexes.Count); // Digsite, Refinery, Storage
-
-        var digsite = mining.SubComplexes.First(s => s.Name == "Digsite");
-        Assert.Equal(3, digsite.Categories.Count); // Elevators, Standard, Custom
-
-        var elevators = digsite.Categories.First(c => c.Name == "Elevators");
-        Assert.NotEmpty(elevators.AllGeomorphs);
-        Assert.NotEmpty(elevators.FilteredGeomorphs);
-    }
-
-    [Fact]
-    public async Task SelectedGeomorph_CopiesPrefabPathToClipboard()
-    {
-        var mockClipboard = new MockClipboardService();
-        var vm = new GeomorphsViewModel(mockClipboard);
-        var entry = vm.FilteredAllGeomorphs.First();
-
-        vm.SelectedGeomorph = entry;
-        await vm.CopyPrefabPathAsync(entry);
-
-        Assert.Equal(entry.PrefabPath, mockClipboard.LastCopiedText);
-        Assert.Contains($"Copied prefab path {entry.PrefabPath} to clipboard", vm.StatusText);
-    }
-
-    [Fact]
-    public void GeomorphsViewModel_FiltersByName()
-    {
-        var vm = new GeomorphsViewModel();
-        int total = vm.AllGeomorphs.Count;
-
-        vm.SearchText = "Digsite Elevator 1";
-        Assert.True(vm.FilteredAllGeomorphs.Count > 0);
-        Assert.True(vm.FilteredAllGeomorphs.Count < total);
-        Assert.All(vm.FilteredAllGeomorphs, g => Assert.Contains("Digsite Elevator 1", g.Name, StringComparison.OrdinalIgnoreCase));
-    }
-
-    [Fact]
-    public void GeomorphsViewModel_FiltersByPrefabName()
-    {
-        var vm = new GeomorphsViewModel();
-
-        vm.SearchText = "geo_32x32_elevator_shaft_dig_site_01";
-        Assert.Single(vm.FilteredAllGeomorphs);
-        Assert.Equal("Digsite Elevator 1", vm.FilteredAllGeomorphs[0].Name);
-    }
-
-    [Fact]
-    public void GeomorphsViewModel_FiltersByComplexAndSubComplex()
-    {
-        var vm = new GeomorphsViewModel();
-
-        vm.SearchText = "Floodways";
-        Assert.NotEmpty(vm.FilteredAllGeomorphs);
-        Assert.All(vm.FilteredAllGeomorphs, g => Assert.True(
-            g.SubComplex.Contains("Floodways", StringComparison.OrdinalIgnoreCase) ||
-            g.Name.Contains("Floodways", StringComparison.OrdinalIgnoreCase) ||
-            g.PrefabPath.Contains("Floodways", StringComparison.OrdinalIgnoreCase)
-        ));
-    }
-
-    [Fact]
-    public void GeomorphsViewModel_ClearingSearch_RestoresAll()
-    {
-        var vm = new GeomorphsViewModel();
-        int total = vm.AllGeomorphs.Count;
-
-        vm.SearchText = "Digsite Elevator 1";
-        Assert.True(vm.FilteredAllGeomorphs.Count < total);
-
-        vm.SearchText = string.Empty;
-        Assert.Equal(total, vm.FilteredAllGeomorphs.Count);
     }
 
     [Fact]
