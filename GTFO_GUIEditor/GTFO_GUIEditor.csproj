@@ -6,6 +6,8 @@
         <ApplicationManifest>app.manifest</ApplicationManifest>
         <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
         <UseAppHost>false</UseAppHost>
+        <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
+        <Version>1.0.0</Version>
     </PropertyGroup>
 
     <ItemGroup>
@@ -19,7 +21,12 @@
             <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
             <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
         </PackageReference>
+        <PackageReference Include="Velopack" Version="1.2.161" />
     </ItemGroup>
+
+    <Target Name="GenerateApplicationIcon" BeforeTargets="PrepareForBuild" Condition="'$(OS)' == 'Windows_NT' and !Exists('$(MSBuildProjectDirectory)\Assets\icon.ico')">
+      <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\..\build\generate-icon.ps1&quot; -SourcePath &quot;$(MSBuildProjectDirectory)\Assets\icon.png&quot; -TargetPath &quot;$(MSBuildProjectDirectory)\Assets\icon.ico&quot;" />
+    </Target>
 
     <ItemGroup>
       <AvaloniaResource Include="Assets\**" />

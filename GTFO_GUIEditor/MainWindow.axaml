@@ -71,6 +71,13 @@
                         <MenuItem Header="Appearance"
                                   Command="{Binding OpenAppearanceSettings}"/>
                     </MenuItem>
+                    <MenuItem Header="Help"
+                              Foreground="#E0E0E0"
+                              FontWeight="SemiBold"
+                              FontSize="13">
+                        <MenuItem Header="Check for Updates"
+                                  Command="{Binding CheckForUpdates}"/>
+                    </MenuItem>
                 </Menu>
 
                 <TextBlock Grid.Column="1"

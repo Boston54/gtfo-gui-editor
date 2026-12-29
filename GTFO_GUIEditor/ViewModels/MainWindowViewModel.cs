@@ -20,6 +20,7 @@ namespace GTFO_GUIEditor.ViewModels;
 
 public class MainWindowViewModel : ViewModelBase
 {
+    public event EventHandler? CheckForUpdatesRequested;
     private readonly IFileDialogService _fileDialogService;
     private string? _currentFilePath;
     private string? _lastExportDirectory;
@@ -1248,6 +1249,7 @@ public class MainWindowViewModel : ViewModelBase
     }
 
     public void OpenSettings() => OpenGeneralSettings();
+    public void CheckForUpdates() => CheckForUpdatesRequested?.Invoke(this, EventArgs.Empty);
     public void QuitApplication()
     {
         if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)

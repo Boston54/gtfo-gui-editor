@@ -5,8 +5,16 @@ namespace GTFO_GUIEditor.Views.Dialogs;
 
 public partial class UnsavedChangesDialog : Window
 {
-    public UnsavedChangesDialog()
+    public string Message { get; }
+
+    public UnsavedChangesDialog() : this("You have unsaved changes. Save before closing?")
     {
+    }
+
+    public UnsavedChangesDialog(string message)
+    {
+        Message = message;
+        DataContext = this;
         InitializeComponent();
     }
 

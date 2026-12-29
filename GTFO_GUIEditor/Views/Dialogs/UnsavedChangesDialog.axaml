@@ -1,6 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialogs="clr-namespace:GTFO_GUIEditor.Views.Dialogs;assembly=GTFO_GUIEditor"
         x:Class="GTFO_GUIEditor.Views.Dialogs.UnsavedChangesDialog"
+        x:DataType="dialogs:UnsavedChangesDialog"
         Title="Unsaved Changes"
         Width="420"
         Height="170"
@@ -8,7 +10,7 @@
         WindowStartupLocation="CenterOwner">
     <Border Background="#252526" Padding="20">
         <Grid RowDefinitions="*,Auto">
-            <TextBlock Text="You have unsaved changes. Save before closing?"
+            <TextBlock Text="{Binding Message}"
                        Foreground="#FFFFFF"
                        FontSize="14"
                        TextWrapping="Wrap"/>

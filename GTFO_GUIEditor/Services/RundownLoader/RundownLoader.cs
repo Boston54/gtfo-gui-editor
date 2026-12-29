@@ -39,7 +39,15 @@ public class RundownLoader : IRundownLoader
             string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
             if (string.IsNullOrWhiteSpace(appData))
             {
-                appData = AppDomain.CurrentDomain.BaseDirectory;
+                appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            }
+            if (string.IsNullOrWhiteSpace(appData))
+            {
+                appData = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            }
+            if (string.IsNullOrWhiteSpace(appData))
+            {
+                appData = Path.GetTempPath();
             }
 
             string dir = Path.Combine(appData, "GTFO_GUIEditor");

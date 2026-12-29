@@ -1,0 +1,62 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dialogs="clr-namespace:GTFO_GUIEditor.Views.Dialogs;assembly=GTFO_GUIEditor"
+        x:Class="GTFO_GUIEditor.Views.Dialogs.UpdateDialog"
+        x:DataType="dialogs:UpdateDialog"
+        Title="{Binding WindowTitle}"
+        Width="440"
+        Height="220"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner">
+    <Border Background="#252526" Padding="22">
+        <Grid RowDefinitions="*,Auto">
+            <StackPanel Spacing="10">
+                <TextBlock Text="A new version is available"
+                           IsVisible="{Binding IsPrompt}"
+                           Foreground="#FFFFFF"
+                           FontSize="16"
+                           FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding Version, StringFormat='Version {0} is ready to download and install.'}"
+                           IsVisible="{Binding IsPrompt}"
+                           Foreground="#CCCCCC"
+                           TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding Version, StringFormat='Downloading version {0}…'}"
+                           IsVisible="{Binding IsDownloading}"
+                           Foreground="#FFFFFF"
+                           FontSize="14"/>
+                <ProgressBar IsVisible="{Binding IsDownloading}"
+                             Minimum="0"
+                             Maximum="100"
+                             Value="{Binding Progress}"
+                             Height="14"/>
+                <TextBlock Text="{Binding ProgressText}"
+                           IsVisible="{Binding IsDownloading}"
+                           Foreground="#AAAAAA"/>
+                <TextBlock Text="{Binding Version, StringFormat='Version {0} has been downloaded. Restart now to install it?'}"
+                           IsVisible="{Binding IsReadyToInstall}"
+                           Foreground="#FFFFFF"
+                           TextWrapping="Wrap"/>
+                <TextBlock Text="The update could not be downloaded."
+                           IsVisible="{Binding IsError}"
+                           Foreground="#FF7777"
+                           FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding ErrorMessage}"
+                           IsVisible="{Binding IsError}"
+                           Foreground="#CCCCCC"
+                           TextWrapping="Wrap"/>
+            </StackPanel>
+            <StackPanel Grid.Row="1"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        Spacing="8"
+                        Margin="0,18,0,0">
+                <Button Content="Update Now" Click="UpdateNow_Click" IsVisible="{Binding IsPrompt}" IsDefault="True"/>
+                <Button Content="Later" Click="Later_Click" IsVisible="{Binding IsPrompt}" IsCancel="True"/>
+                <Button Content="Cancel" Click="CancelDownload_Click" IsVisible="{Binding IsDownloading}"/>
+                <Button Content="Restart to Install" Click="Restart_Click" IsVisible="{Binding IsReadyToInstall}" IsDefault="True"/>
+                <Button Content="Later" Click="Later_Click" IsVisible="{Binding IsReadyToInstall}" IsCancel="True"/>
+                <Button Content="Close" Click="Close_Click" IsVisible="{Binding IsError}" IsDefault="True" IsCancel="True"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

@@ -4,3 +4,6 @@ obj/
 riderModule.iml
 /_ReSharper.Caches/
 /.vs/
+/Releases/
+/publish/
+/GTFO_GUIEditor/Assets/icon.ico
