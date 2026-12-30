@@ -45,6 +45,7 @@ public class MainWindowViewModel : ViewModelBase
     private System.Threading.Timer? _statusFadeTimer;
     private long _statusFadeGeneration;
     private double _statusOpacity = 1;
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> LoggedDirtyTraversalFailures = new();
 
     public DocumentationViewModel Documentation { get; }
     public SoundsViewModel Sounds { get; }
@@ -375,9 +376,14 @@ public class MainWindowViewModel : ViewModelBase
             {
                 TraverseDirtyObject(property.GetValue(value), visited);
             }
-            catch
+            catch (Exception ex)
             {
                 // A property getter can be unavailable while the UI is changing state.
+                // Reflection can surface arbitrary getter exceptions; log once per property to avoid spamming this hot path.
+                if (LoggedDirtyTraversalFailures.TryAdd($"{type.FullName}.{property.Name}", 0))
+                {
+                    AppLog.Warn($"Dirty tracking could not read '{type.FullName}.{property.Name}'.", ex);
+                }
             }
         }
     }
@@ -479,6 +485,7 @@ public class MainWindowViewModel : ViewModelBase
                 catch (Exception ex)
                 {
                     StatusMessage = $"Unable to track changes to {e.PropertyName}: {ex.Message}";
+                    AppLog.Warn($"Unable to attach dirty tracking to '{sender.GetType().FullName}.{e.PropertyName}'.", ex);
                 }
             }
         }
@@ -608,6 +615,7 @@ public class MainWindowViewModel : ViewModelBase
                     catch (Exception ex)
                     {
                         StatusMessage = $"Error loading startup folder: {ex.Message}";
+                        AppLog.Error("Error loading startup folder.", ex);
                     }
                     return;
                 }
@@ -653,6 +661,7 @@ public class MainWindowViewModel : ViewModelBase
                     catch (Exception ex)
                     {
                         StatusMessage = $"Failed to reopen last datablocks: {ex.Message}";
+                        AppLog.Error("Failed to reopen last datablocks.", ex);
                         return false;
                     }
                 }
@@ -685,6 +694,7 @@ public class MainWindowViewModel : ViewModelBase
             catch (Exception ex)
             {
                 StatusMessage = $"Failed to reopen last rundown: {ex.Message}";
+                AppLog.Error("Failed to reopen last rundown.", ex);
                 return false;
             }
         }
@@ -797,6 +807,7 @@ public class MainWindowViewModel : ViewModelBase
         catch (Exception ex)
         {
             StatusMessage = $"Error saving: {ex.Message}";
+            AppLog.Error("Error saving.", ex);
         }
         finally
         {
@@ -889,6 +900,7 @@ public class MainWindowViewModel : ViewModelBase
         catch (Exception ex)
         {
             StatusMessage = $"Error saving: {ex.Message}";
+            AppLog.Error("Error saving.", ex);
         }
     }
 
@@ -949,6 +961,7 @@ public class MainWindowViewModel : ViewModelBase
         catch (Exception ex)
         {
             StatusMessage = $"Error loading file: {ex.Message}";
+            AppLog.Error("Error loading file.", ex);
         }
         finally
         {
@@ -991,6 +1004,7 @@ public class MainWindowViewModel : ViewModelBase
         catch (Exception ex)
         {
             StatusMessage = $"Export error: {ex.Message}";
+            AppLog.Error("Export error.", ex);
         }
     }
 
@@ -1043,6 +1057,7 @@ public class MainWindowViewModel : ViewModelBase
         catch (Exception ex)
         {
             StatusMessage = $"Export error: {ex.Message}";
+            AppLog.Error("Export error.", ex);
         }
     }
 
@@ -1080,6 +1095,7 @@ public class MainWindowViewModel : ViewModelBase
         catch (Exception ex)
         {
             StatusMessage = $"Save error: {ex.Message}";
+            AppLog.Error("Save error.", ex);
         }
     }
 
@@ -1126,6 +1142,7 @@ public class MainWindowViewModel : ViewModelBase
         catch (Exception ex)
         {
             StatusMessage = $"Import error: {ex.Message}";
+            AppLog.Error("Import error.", ex);
         }
         finally
         {
@@ -1197,6 +1214,7 @@ public class MainWindowViewModel : ViewModelBase
         catch (Exception ex)
         {
             StatusMessage = $"Error saving rundown: {ex.Message}";
+            AppLog.Error("Error saving rundown.", ex);
         }
     }
 

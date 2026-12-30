@@ -62,8 +62,9 @@ public static class ConsumableDistributionService
             string json = File.ReadAllText(filePath);
             return JsonSerializer.Deserialize<ConsumableDistributionDataBlockFile>(json, JsonOptions) ?? new ConsumableDistributionDataBlockFile();
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
+            AppLog.Warn($"Failed to load consumable distribution datablock '{filePath}'.", ex);
             return new ConsumableDistributionDataBlockFile();
         }
     }

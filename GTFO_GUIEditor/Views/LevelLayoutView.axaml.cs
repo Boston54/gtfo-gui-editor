@@ -441,7 +441,16 @@ public partial class LevelLayoutView : UserControl
             _draggedPaletteItem = item;
             var dataObject = new DataObject();
             dataObject.Set("GTFO_PaletteItem", item);
-            await DragDrop.DoDragDrop(e, dataObject, DragDropEffects.Copy);
+            try
+            {
+                await DragDrop.DoDragDrop(e, dataObject, DragDropEffects.Copy);
+            }
+            catch (Exception ex)
+            {
+                // async void event handler: never let a drag-drop failure terminate the app.
+                Services.AppLog.Error("Palette drag-and-drop failed.", ex);
+                _draggedPaletteItem = null;
+            }
         }
     }
 

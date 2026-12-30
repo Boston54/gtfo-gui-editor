@@ -36,8 +36,9 @@ public class AvaloniaFileDialogService : IFileDialogService
                     Directory.CreateDirectory(rundownsFolder);
                 }
             }
-            catch
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
             {
+                AppLog.Warn($"Could not create rundowns folder '{rundownsFolder}', falling back to the application directory.", ex);
                 rundownsFolder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Rundowns");
                 if (!Directory.Exists(rundownsFolder))
                 {
@@ -65,9 +66,10 @@ public class AvaloniaFileDialogService : IFileDialogService
         {
             startFolder = await storage.TryGetFolderFromPathAsync(initialDir);
         }
-        catch
+        catch (Exception ex)
         {
-            // Ignore error retrieving folder
+            // Ignore error retrieving folder (storage provider exceptions are platform-specific)
+            AppLog.Warn($"Could not resolve start folder '{initialDir}' for file dialog.", ex);
         }
 
         var filterList = new List<FilePickerFileType>
@@ -116,9 +118,10 @@ public class AvaloniaFileDialogService : IFileDialogService
         {
             startFolder = await storage.TryGetFolderFromPathAsync(initialDir);
         }
-        catch
+        catch (Exception ex)
         {
-            // Ignore error retrieving folder
+            // Ignore error retrieving folder (storage provider exceptions are platform-specific)
+            AppLog.Warn($"Could not resolve start folder '{initialDir}' for file dialog.", ex);
         }
 
         string suggestedName = defaultFileName ?? "NewRundown.rundown";
@@ -174,9 +177,10 @@ public class AvaloniaFileDialogService : IFileDialogService
         {
             startFolder = await storage.TryGetFolderFromPathAsync(initialDir);
         }
-        catch
+        catch (Exception ex)
         {
-            // Ignore error retrieving folder
+            // Ignore error retrieving folder (storage provider exceptions are platform-specific)
+            AppLog.Warn($"Could not resolve start folder '{initialDir}' for file dialog.", ex);
         }
 
         var options = new FolderPickerOpenOptions

@@ -157,6 +157,8 @@ public static class RundownService
             return outputDir;
         }
 
+#if DEBUG
+        // Development fallbacks only: release builds must never pick up data from the working directory.
         string cwdDir = Path.Combine(Directory.GetCurrentDirectory(), "Data", "Vanilla", "Datablocks");
         if (Directory.Exists(cwdDir))
         {
@@ -186,6 +188,7 @@ public static class RundownService
 
             dir = dir.Parent;
         }
+#endif
 
         return outputDir;
     }

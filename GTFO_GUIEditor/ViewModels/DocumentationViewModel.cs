@@ -162,6 +162,7 @@ public class DocumentationViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
+            Services.AppLog.Error("Failed to load documentation.", ex);
             SourceFilePath = "Error loading documentation";
             string errorMd = $"# Error\n\nFailed to load documentation file: {ex.Message}";
             Sections = DocumentationService.ParseDocument(errorMd);

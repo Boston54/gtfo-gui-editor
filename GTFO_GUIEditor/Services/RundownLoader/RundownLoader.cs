@@ -27,45 +27,10 @@ public class RundownLoader : IRundownLoader
 
     public static string? CustomRecentFilesConfigPath { get; set; }
 
-    private static string RecentFilesConfigPath
-    {
-        get
-        {
-            if (!string.IsNullOrWhiteSpace(CustomRecentFilesConfigPath))
-            {
-                return CustomRecentFilesConfigPath;
-            }
-
-            string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-            if (string.IsNullOrWhiteSpace(appData))
-            {
-                appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            }
-            if (string.IsNullOrWhiteSpace(appData))
-            {
-                appData = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            }
-            if (string.IsNullOrWhiteSpace(appData))
-            {
-                appData = Path.GetTempPath();
-            }
-
-            string dir = Path.Combine(appData, "GTFO_GUIEditor");
-            if (!Directory.Exists(dir))
-            {
-                try
-                {
-                    Directory.CreateDirectory(dir);
-                }
-                catch
-                {
-                    // Ignore directory creation failure
-                }
-            }
-
-            return Path.Combine(dir, "recent_files.json");
-        }
-    }
+    private static string RecentFilesConfigPath =>
+        !string.IsNullOrWhiteSpace(CustomRecentFilesConfigPath)
+            ? CustomRecentFilesConfigPath
+            : AppPaths.GetUserDataFile("recent_files.json");
 
     /// <inheritdoc />
     public RundownProjectFile ExportProject(MainWindowViewModel vm)
@@ -74,7 +39,7 @@ public class RundownLoader : IRundownLoader
 
         var project = new RundownProjectFile
         {
-            FileVersion = 1,
+            FileVersion = RundownProjectFile.CurrentFileVersion,
             CreatedAt = DateTime.UtcNow,
             ModifiedAt = DateTime.UtcNow,
             LastExportDirectory = vm.LastExportDirectory,
@@ -139,15 +104,9 @@ public class RundownLoader : IRundownLoader
             throw new ArgumentException("File path cannot be null or whitespace.", nameof(filePath));
         }
 
-        string? directory = Path.GetDirectoryName(filePath);
-        if (!string.IsNullOrWhiteSpace(directory) && !Directory.Exists(directory))
-        {
-            Directory.CreateDirectory(directory);
-        }
-
         project.ModifiedAt = DateTime.UtcNow;
         string json = JsonSerializer.Serialize(project, JsonOptions);
-        File.WriteAllText(filePath, json);
+        SafeFile.WriteAllText(filePath, json, keepBackup: true);
     }
 
     /// <inheritdoc />
@@ -168,6 +127,13 @@ public class RundownLoader : IRundownLoader
         if (project == null)
         {
             throw new InvalidOperationException($"Failed to deserialize rundown project file: {filePath}");
+        }
+
+        if (project.FileVersion > RundownProjectFile.CurrentFileVersion)
+        {
+            throw new NotSupportedException(
+                $"This rundown project was saved with a newer file format (version {project.FileVersion}). " +
+                $"Please update the editor to open it (this version supports up to {RundownProjectFile.CurrentFileVersion}).");
         }
 
         return project;
@@ -315,8 +281,9 @@ public class RundownLoader : IRundownLoader
             return list?.Where(item => !string.IsNullOrWhiteSpace(item.FilePath) && File.Exists(item.FilePath)).ToList()
                    ?? new List<RecentFileItem>();
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
+            AppLog.Warn("Failed to load the recent files list.", ex);
             return new List<RecentFileItem>();
         }
     }
@@ -326,19 +293,13 @@ public class RundownLoader : IRundownLoader
     {
         try
         {
-            string configPath = RecentFilesConfigPath;
-            string? dir = Path.GetDirectoryName(configPath);
-            if (!string.IsNullOrWhiteSpace(dir) && !Directory.Exists(dir))
-            {
-                Directory.CreateDirectory(dir);
-            }
-
             string json = JsonSerializer.Serialize(files, JsonOptions);
-            File.WriteAllText(configPath, json);
+            SafeFile.WriteAllText(RecentFilesConfigPath, json);
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Silently ignore failures to persist recent files history
+            // Recent files are a convenience; failing to persist them must not interrupt the user.
+            AppLog.Warn("Failed to save the recent files list.", ex);
         }
     }
 
@@ -368,9 +329,9 @@ public class RundownLoader : IRundownLoader
 
             SaveRecentFiles(list);
         }
-        catch
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException or System.Security.SecurityException)
         {
-            // Silently ignore recent file tracking errors
+            AppLog.Warn($"Could not add '{filePath}' to the recent files list.", ex);
         }
     }
 }

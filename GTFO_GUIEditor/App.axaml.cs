@@ -45,6 +45,7 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = new MainWindow(StartupArguments.SelectRundownFile(desktop.Args));
+            desktop.Exit += (_, _) => EditorSettingsManager.Instance.FlushPendingSave();
         }
 
         base.OnFrameworkInitializationCompleted();

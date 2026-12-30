@@ -74,8 +74,9 @@ public static class ComplexResourceSetService
 
             return null;
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException)
         {
+            AppLog.Warn($"Failed to load complex resource set template '{path}' for '{complexType}'.", ex);
             return null;
         }
     }
@@ -89,8 +90,9 @@ public static class ComplexResourceSetService
         {
             return JsonSerializer.Deserialize<ComplexResourceSetBlock>(obj.ToJsonString(), JsonOptions);
         }
-        catch
+        catch (JsonException ex)
         {
+            AppLog.Warn($"Failed to deserialize complex resource set template for '{complexType}'.", ex);
             return null;
         }
     }
@@ -168,8 +170,9 @@ public static class ComplexResourceSetService
             string json = File.ReadAllText(filePath);
             return JsonSerializer.Deserialize<ComplexResourceSetDataBlockFile>(json, JsonOptions) ?? new ComplexResourceSetDataBlockFile();
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
+            AppLog.Warn($"Failed to load complex resource set datablock '{filePath}'.", ex);
             return new ComplexResourceSetDataBlockFile();
         }
     }

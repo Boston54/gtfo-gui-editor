@@ -117,6 +117,44 @@ public class RundownLoaderTests
     }
 
     [Fact]
+    public void LoadProject_RejectsNewerFileFormatVersion()
+    {
+        string tempFile = Path.Combine(Path.GetTempPath(), $"future_{Guid.NewGuid():N}.rundown");
+        try
+        {
+            File.WriteAllText(tempFile, $"{{\"fileVersion\": {RundownProjectFile.CurrentFileVersion + 1}}}");
+
+            var ex = Assert.Throws<NotSupportedException>(() => RundownLoader.Instance.LoadProject(tempFile));
+            Assert.Contains("newer file format", ex.Message);
+        }
+        finally
+        {
+            File.Delete(tempFile);
+        }
+    }
+
+    [Fact]
+    public void SaveProject_KeepsBackupOfPreviousSave()
+    {
+        string tempFile = Path.Combine(Path.GetTempPath(), $"backup_{Guid.NewGuid():N}.rundown");
+        string backupFile = tempFile + SafeFile.BackupExtension;
+        try
+        {
+            var loader = RundownLoader.Instance;
+            loader.SaveProject(new RundownProjectFile { LastExportDirectory = "first" }, tempFile);
+            loader.SaveProject(new RundownProjectFile { LastExportDirectory = "second" }, tempFile);
+
+            Assert.Equal("second", loader.LoadProject(tempFile).LastExportDirectory);
+            Assert.Equal("first", loader.LoadProject(backupFile).LastExportDirectory);
+        }
+        finally
+        {
+            File.Delete(tempFile);
+            File.Delete(backupFile);
+        }
+    }
+
+    [Fact]
     public void SaveProject_ThrowsArgumentException_WhenPathIsInvalid()
     {
         var loader = RundownLoader.Instance;

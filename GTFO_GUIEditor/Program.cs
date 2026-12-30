@@ -15,6 +15,11 @@ class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+            AppLog.Error("Unhandled exception; the application will terminate.", e.ExceptionObject as Exception);
+        System.Threading.Tasks.TaskScheduler.UnobservedTaskException += (_, e) =>
+            AppLog.Error("Unobserved task exception.", e.Exception);
+
         VelopackApp.Build()
             .OnAfterInstallFastCallback(RegisterFileAssociation)
             .OnAfterUpdateFastCallback(RegisterFileAssociation)
@@ -35,9 +40,10 @@ class Program
             }
             FileAssociationService.Register(classesRoot, Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "GTFO_GUIEditor.exe"));
         }
-        catch
+        catch (Exception ex)
         {
             // File association registration must not prevent the application from starting.
+            AppLog.Warn("Failed to register the .rundown file association.", ex);
         }
     }
 
@@ -52,9 +58,10 @@ class Program
             }
             FileAssociationService.Unregister(classesRoot, Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "GTFO_GUIEditor.exe"));
         }
-        catch
+        catch (Exception ex)
         {
             // Uninstallation must continue if file association cleanup fails.
+            AppLog.Warn("Failed to remove the .rundown file association.", ex);
         }
     }
 

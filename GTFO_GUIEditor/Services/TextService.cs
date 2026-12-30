@@ -67,9 +67,10 @@ public static class TextService
                     }
                 }
             }
-            catch
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or FormatException)
             {
                 // Graceful fallback if text data block cannot be parsed
+                AppLog.Warn($"Failed to load text datablock '{filePath}'.", ex);
             }
         }
     }

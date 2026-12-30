@@ -163,9 +163,23 @@ public partial class MainWindow : Window
             return;
         }
 
+        // async void event handler: every exception must be handled here or it terminates the app.
         _isPromptingForUnsavedChanges = true;
-        bool confirmed = await ConfirmUnsavedChangesAsync(viewModel, "You have unsaved changes. Save before closing?");
-        _isPromptingForUnsavedChanges = false;
+        bool confirmed;
+        try
+        {
+            confirmed = await ConfirmUnsavedChangesAsync(viewModel, "You have unsaved changes. Save before closing?");
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("Failed to save before closing.", ex);
+            viewModel.StatusMessage = $"Could not save before closing: {ex.Message}";
+            return;
+        }
+        finally
+        {
+            _isPromptingForUnsavedChanges = false;
+        }
 
         if (!confirmed)
         {

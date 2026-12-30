@@ -460,8 +460,10 @@ public class LevelLayoutViewModel : ViewModelBase
             var loadedSounds = SoundService.LoadSounds();
             _availableSounds = new ObservableCollection<SoundEntry>(loadedSounds);
         }
-        catch
+        catch (Exception ex)
         {
+            // Sounds are optional reference data; a bad sound list must not prevent the editor from opening.
+            AppLog.Error("Failed to load the sound list; sound pickers will be empty.", ex);
             _availableSounds = new ObservableCollection<SoundEntry>();
         }
 
@@ -485,23 +487,9 @@ public class LevelLayoutViewModel : ViewModelBase
             }
         };
 
-        EditorSettingsManager.Instance.Settings.Appearance.PropertyChanged += (s, e) =>
-        {
-            OnPropertyChanged(nameof(Appearance));
-            GridState.RefreshDoorBrushes();
-            GridState.RefreshRoomBrushes();
-            if (SelectedLevel?.GridState != null && SelectedLevel.GridState != GridState)
-            {
-                SelectedLevel.GridState.RefreshDoorBrushes();
-                SelectedLevel.GridState.RefreshRoomBrushes();
-            }
-
-            foreach (var level in Levels)
-            {
-                level.GridState?.RefreshDoorBrushes();
-                level.GridState?.RefreshRoomBrushes();
-            }
-        };
+        // The settings object is an app-wide singleton: subscribe weakly so it does not keep this view model alive.
+        WeakPropertyChanged.Subscribe(EditorSettingsManager.Instance.Settings.Appearance, this,
+            static (vm, _) => vm.OnAppearanceSettingsChanged());
 
         if (_levels.Count > 0)
         {
@@ -753,6 +741,24 @@ public class LevelLayoutViewModel : ViewModelBase
                              ?? _availableDimensions.FirstOrDefault(d => d.DimensionIndex == "Reality");
         OnPropertyChanged(nameof(SelectedDimension));
         OnPropertyChanged(nameof(CanAddDimension));
+    }
+
+    private void OnAppearanceSettingsChanged()
+    {
+        OnPropertyChanged(nameof(Appearance));
+        GridState.RefreshDoorBrushes();
+        GridState.RefreshRoomBrushes();
+        if (SelectedLevel?.GridState != null && SelectedLevel.GridState != GridState)
+        {
+            SelectedLevel.GridState.RefreshDoorBrushes();
+            SelectedLevel.GridState.RefreshRoomBrushes();
+        }
+
+        foreach (var level in Levels)
+        {
+            level.GridState?.RefreshDoorBrushes();
+            level.GridState?.RefreshRoomBrushes();
+        }
     }
 
     private void AvailableFogSettings_CollectionChanged(object? sender,
@@ -2310,8 +2316,9 @@ public class LevelLayoutViewModel : ViewModelBase
                 return single != null ? new List<WardenEvent> { single } : new List<WardenEvent>();
             }
         }
-        catch
+        catch (Exception ex) when (ex is JsonException or NotSupportedException)
         {
+            // Clipboard text that is not a serialized event is expected; treat it as "nothing to paste".
             return new List<WardenEvent>();
         }
     }
@@ -2335,8 +2342,9 @@ public class LevelLayoutViewModel : ViewModelBase
                 return single != null ? new List<TerminalPlacement> { single } : new List<TerminalPlacement>();
             }
         }
-        catch
+        catch (Exception ex) when (ex is JsonException or NotSupportedException)
         {
+            // Clipboard text that is not a serialized terminal is expected; treat it as "nothing to paste".
             return new List<TerminalPlacement>();
         }
     }

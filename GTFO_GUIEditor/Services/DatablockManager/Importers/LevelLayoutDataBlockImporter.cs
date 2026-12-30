@@ -109,6 +109,7 @@ public class LevelLayoutDataBlockImporter : IDatablockImporter
             {
                 string errorMsg = $"Failed to import level '{levelName}': {ex.Message}";
                 context.Warnings.Add(errorMsg);
+                AppLog.Warn(errorMsg, ex);
             }
         }
 
@@ -171,7 +172,9 @@ public class LevelLayoutDataBlockImporter : IDatablockImporter
             }
             catch (Exception ex)
             {
-                context.Warnings.Add($"Failed to import level '{levelName}': {ex.Message}");
+                string errorMsg = $"Failed to import level '{levelName}': {ex.Message}";
+                context.Warnings.Add(errorMsg);
+                AppLog.Warn(errorMsg, ex);
             }
         }
 
@@ -480,7 +483,25 @@ public class LevelLayoutDataBlockImporter : IDatablockImporter
         return JsonSerializer.Deserialize<JsonElement>(node.ToJsonString());
     }
 
-    private LevelLayoutBlock ImportSingleLevel(ExpeditionBlock exp, string mainLgTunerPath, ImportContext context)
+    private static bool TryReadLgTunerConfig(string path, string description, ImportContext context, out JsonObject? config)
+    {
+        try
+        {
+            string json = File.ReadAllText(path);
+            config = JsonNode.Parse(json) as JsonObject;
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            string message = $"Skipped unreadable LGTuner config for {description} ('{Path.GetFileName(path)}'): {ex.Message}";
+            context.Warnings.Add(message);
+            AppLog.Warn(message, ex);
+            config = null;
+            return false;
+        }
+    }
+
+    private LevelLayoutBlock? ImportSingleLevel(ExpeditionBlock exp, string mainLgTunerPath, ImportContext context)
     {
         string levelName = string.Empty;
         if (context.LevelLayoutBlocks.TryGetValue(exp.LevelLayoutData, out var layoutObj) && layoutObj != null)
@@ -567,8 +588,10 @@ public class LevelLayoutDataBlockImporter : IDatablockImporter
         gridState.ImportStateData(new LevelLayoutGridStateData());
 
         // Load Main LGTuner config
-        string mainLgTunerJson = File.ReadAllText(mainLgTunerPath);
-        var mainLgTunerObj = JsonNode.Parse(mainLgTunerJson) as JsonObject;
+        if (!TryReadLgTunerConfig(mainLgTunerPath, $"main sector of level '{levelName}' (Layout ID: {exp.LevelLayoutData}); level skipped", context, out var mainLgTunerObj))
+        {
+            return null;
+        }
         var mainGeoOverrides = mainLgTunerObj?["GeoOverrides"] as JsonArray;
         var mainZoneOverrides = mainLgTunerObj?["ZoneOverrides"] as JsonArray;
         var allGeoOverrides = new List<JsonObject>();
@@ -605,8 +628,7 @@ public class LevelLayoutDataBlockImporter : IDatablockImporter
             string? secLgTunerPath = context.FindLgTunerConfigFile(exp.SecondaryLayout.ToString());
             if (secLgTunerPath != null && File.Exists(secLgTunerPath))
             {
-                string secLgTunerJson = File.ReadAllText(secLgTunerPath);
-                var secLgTunerObj = JsonNode.Parse(secLgTunerJson) as JsonObject;
+                TryReadLgTunerConfig(secLgTunerPath, $"secondary sector of level '{levelName}' (Layout ID: {exp.SecondaryLayout})", context, out var secLgTunerObj);
                 var secGeoOverrides = secLgTunerObj?["GeoOverrides"] as JsonArray;
                 secZoneOverrides = secLgTunerObj?["ZoneOverrides"] as JsonArray;
 
@@ -629,8 +651,7 @@ public class LevelLayoutDataBlockImporter : IDatablockImporter
             string? thirdLgTunerPath = context.FindLgTunerConfigFile(exp.ThirdLayout.ToString());
             if (thirdLgTunerPath != null && File.Exists(thirdLgTunerPath))
             {
-                string thirdLgTunerJson = File.ReadAllText(thirdLgTunerPath);
-                var thirdLgTunerObj = JsonNode.Parse(thirdLgTunerJson) as JsonObject;
+                TryReadLgTunerConfig(thirdLgTunerPath, $"overload sector of level '{levelName}' (Layout ID: {exp.ThirdLayout})", context, out var thirdLgTunerObj);
                 var thirdGeoOverrides = thirdLgTunerObj?["GeoOverrides"] as JsonArray;
                 thirdZoneOverrides = thirdLgTunerObj?["ZoneOverrides"] as JsonArray;
 
@@ -1175,8 +1196,10 @@ public class LevelLayoutDataBlockImporter : IDatablockImporter
             return;
         }
 
-        string dimLgTunerJson = File.ReadAllText(dimLgTunerPath);
-        var dimLgTunerObj = JsonNode.Parse(dimLgTunerJson) as JsonObject;
+        if (!TryReadLgTunerConfig(dimLgTunerPath, $"dimension (Layout ID: {dim.LevelLayoutData})", context, out var dimLgTunerObj))
+        {
+            return;
+        }
         var dimGeoOverrides = dimLgTunerObj?["GeoOverrides"] as JsonArray;
         var dimZoneOverrides = dimLgTunerObj?["ZoneOverrides"] as JsonArray;
 
@@ -2034,8 +2057,9 @@ public class LevelLayoutDataBlockImporter : IDatablockImporter
                                 {
                                     targetZone = localIndexNode.GetValue<int>();
                                 }
-                                catch
+                                catch (Exception localIndexEx) when (localIndexEx is InvalidOperationException or FormatException)
                                 {
+                                    // Expected when LocalIndex is stored as "Zone_N" text; fall back to parsing it.
                                     string localIndex = localIndexNode.ToString();
                                     if (localIndex.StartsWith("Zone_", StringComparison.OrdinalIgnoreCase))
                                     {

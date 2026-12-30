@@ -129,9 +129,10 @@ public static class ObjectiveDefaultsService
                     }
                 }
             }
-            catch
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
             {
                 // Graceful fallback if JSON is invalid or missing
+                AppLog.Warn($"Failed to load objective defaults '{filePath}'.", ex);
             }
         }
     }

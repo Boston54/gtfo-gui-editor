@@ -94,8 +94,9 @@ public static class FogSettingsService
             string json = File.ReadAllText(filePath);
             return JsonSerializer.Deserialize<FogSettingsDataBlockFile>(json, JsonOptions) ?? new FogSettingsDataBlockFile();
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
+            AppLog.Warn($"Failed to load fog settings datablock '{filePath}'.", ex);
             return new FogSettingsDataBlockFile();
         }
     }

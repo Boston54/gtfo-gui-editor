@@ -747,30 +747,7 @@ public class LevelLayoutDataBlockExporter : IDatablockExporter
                     geoOverridesArray.Add(geoObj);
                 }
 
-                var extraComplexArray = new JsonArray();
-                foreach (var comp in usedComplexes.OrderBy(c => c))
-                {
-                    extraComplexArray.Add(comp);
-                }
-
-                var zoneOverridesArray = new JsonArray();
-                foreach (var zo in zoneOverridesList)
-                {
-                    zoneOverridesArray.Add(zo);
-                }
-
-                var levelGenOverrideObj = new JsonObject
-                {
-                    ["LevelLayoutID"] = sectorCfg.LayoutId,
-                    ["ZoneOverrides"] = zoneOverridesArray,
-                    ["GeoOverrides"] = geoOverridesArray,
-                    ["ExtraComplexResourceToLoad"] = extraComplexArray
-                };
-
-                string levelGenFileName = $"LevelGen_{sectorCfg.LayoutId}.json";
-                File.WriteAllText(Path.Combine(context.LgTunerDirectory, levelGenFileName),
-                    levelGenOverrideObj.ToJsonString(ExportContext.JsonOptions));
-                context.LevelGenFilesExportedCount++;
+                WriteLevelGenFile(context, sectorCfg.LayoutId, zoneOverridesList, geoOverridesArray, usedComplexes);
             }
 
             // Compile Dimensions & Dimension ComplexResourceSets
@@ -1190,6 +1167,17 @@ public class LevelLayoutDataBlockExporter : IDatablockExporter
             geoOverridesArray.Add(geoObj);
         }
 
+        WriteLevelGenFile(context, layoutId, zoneOverridesList, geoOverridesArray, usedComplexes);
+    }
+
+    /// <summary>Writes the LGTunerAdvanced <c>LevelGen_{layoutId}.json</c> override file for one level layout.</summary>
+    private static void WriteLevelGenFile(
+        ExportContext context,
+        uint layoutId,
+        IEnumerable<JsonObject> zoneOverrides,
+        JsonArray geoOverridesArray,
+        IEnumerable<string> usedComplexes)
+    {
         var extraComplexArray = new JsonArray();
         foreach (var comp in usedComplexes.OrderBy(c => c))
         {
@@ -1197,7 +1185,7 @@ public class LevelLayoutDataBlockExporter : IDatablockExporter
         }
 
         var zoneOverridesArray = new JsonArray();
-        foreach (var zo in zoneOverridesList)
+        foreach (var zo in zoneOverrides)
         {
             zoneOverridesArray.Add(zo);
         }
@@ -1210,9 +1198,7 @@ public class LevelLayoutDataBlockExporter : IDatablockExporter
             ["ExtraComplexResourceToLoad"] = extraComplexArray
         };
 
-        string levelGenFileName = $"LevelGen_{layoutId}.json";
-        File.WriteAllText(Path.Combine(context.LgTunerDirectory, levelGenFileName),
-            levelGenOverrideObj.ToJsonString(ExportContext.JsonOptions));
+        ExportContext.WriteJsonFile(Path.Combine(context.LgTunerDirectory, $"LevelGen_{layoutId}.json"), levelGenOverrideObj);
         context.LevelGenFilesExportedCount++;
     }
 

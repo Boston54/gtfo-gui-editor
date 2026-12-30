@@ -728,15 +728,7 @@ public class AppearanceSettings : ViewModelBase
 
     public static Color SafeParseColor(string? hex, Color fallback)
     {
-        if (string.IsNullOrWhiteSpace(hex)) return fallback;
-        try
-        {
-            return Color.Parse(hex);
-        }
-        catch
-        {
-            return fallback;
-        }
+        return !string.IsNullOrWhiteSpace(hex) && Color.TryParse(hex, out var color) ? color : fallback;
     }
 
     public static string ColorToHex(Color color)

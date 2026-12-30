@@ -127,9 +127,10 @@ public static class AlarmService
                     list.AddRange(data.Blocks.Where(item => item.PersistentId != 0));
                 }
             }
-            catch
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
             {
                 // Return the empty list when the source datablock cannot be read.
+                AppLog.Warn($"Failed to load item datablock '{filePath}'.", ex);
             }
         }
 
@@ -157,9 +158,10 @@ public static class AlarmService
                     list.AddRange(data.Blocks);
                 }
             }
-            catch
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
             {
                 // Return fallback types if deserialization fails
+                AppLog.Warn($"Failed to load chained puzzle type datablock '{filePath}'.", ex);
             }
         }
 
@@ -193,9 +195,10 @@ public static class AlarmService
                     enemies.AddRange(data.Blocks.Where(b => b.PersistentId != 0));
                 }
             }
-            catch
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
             {
                 // Return fallback enemies if deserialization fails
+                AppLog.Warn($"Failed to load enemy datablock '{filePath}'.", ex);
             }
         }
 
@@ -334,9 +337,10 @@ public static class AlarmService
                     }
                 }
             }
-            catch
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
             {
                 // Ignore pop file load failures
+                AppLog.Warn($"Failed to load survival wave population datablock '{populationPath}'.", ex);
             }
         }
 
@@ -355,9 +359,10 @@ public static class AlarmService
                     }
                 }
             }
-            catch
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
             {
                 // Ignore settings file load failures
+                AppLog.Warn($"Failed to load survival wave settings datablock '{settingsPath}'.", ex);
             }
         }
 
@@ -458,9 +463,10 @@ public static class AlarmService
                     }
                 }
             }
-            catch
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
             {
                 // Ignore puzzle load failures
+                AppLog.Warn($"Failed to load chained puzzle datablock '{chainedPuzzlePath}'.", ex);
             }
         }
 

@@ -92,8 +92,9 @@ public static class LightSettingsService
             string json = File.ReadAllText(filePath);
             return JsonSerializer.Deserialize<LightSettingsDataBlockFile>(json, JsonOptions) ?? new LightSettingsDataBlockFile();
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
+            AppLog.Warn($"Failed to load light settings datablock '{filePath}'.", ex);
             return new LightSettingsDataBlockFile();
         }
     }

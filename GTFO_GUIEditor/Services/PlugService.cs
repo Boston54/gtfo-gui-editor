@@ -117,9 +117,10 @@ public static class PlugService
                 BitmapCache[imageName] = bmp;
                 return bmp;
             }
-            catch
+            catch (Exception ex)
             {
-                // Ignore load failure
+                // Ignore load failure (Avalonia bitmap decoding exceptions are undocumented); cached as null so this logs once per image.
+                AppLog.Warn($"Failed to load plug image '{filePath}'.", ex);
             }
         }
 
@@ -204,9 +205,10 @@ public static class PlugService
                         }
                     }
                 }
-                catch
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or IndexOutOfRangeException)
                 {
                     // Ignore malformed json
+                    AppLog.Warn($"Failed to load plugs definition '{jsonFile}'.", ex);
                 }
             }
 

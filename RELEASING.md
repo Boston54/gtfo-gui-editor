@@ -2,7 +2,9 @@
 
 ## Build and test the installer locally
 
-Use a Windows x64 machine with the .NET 7 SDK and .NET 8 SDK installed. The .NET 8 SDK is needed by the Velopack CLI; the application itself targets .NET 7 and is published self-contained, so users do not need to install .NET.
+Use a Windows x64 machine with the .NET 8 SDK installed. The application targets .NET 8 and is published self-contained, so users do not need to install .NET.
+
+The release workflow runs the test suite first; a release is only built and published when every test passes.
 
 Install the pinned Velopack CLI and build a package:
 

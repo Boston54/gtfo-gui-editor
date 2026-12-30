@@ -145,12 +145,15 @@ public class EnemiesViewModel : ViewModelBase
                 foreach (EnemyGroupBlock group in e.NewItems)
                 {
                     AttachGroupRoleTracking(group);
-                    group.PropertyChanged += (_, args) =>
-                    {
-                        if (args.PropertyName == nameof(EnemyGroupBlock.IsExpanded)) return;
-                        RefreshSpawningOptions();
-                        RefreshGroupSearch();
-                    };
+                    group.PropertyChanged += OnGroupPropertyChanged;
+                }
+            }
+            if (e.OldItems != null)
+            {
+                // Named handler so removed groups are released instead of being kept alive by this view model.
+                foreach (EnemyGroupBlock group in e.OldItems)
+                {
+                    group.PropertyChanged -= OnGroupPropertyChanged;
                 }
             }
             RefreshSpawningOptions();
@@ -212,8 +215,18 @@ public class EnemiesViewModel : ViewModelBase
                     }
                 }
             }
-            catch { }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or InvalidOperationException or FormatException)
+            {
+                AppLog.Error($"Failed to load vanilla enemy groups from '{groupsPath}'.", ex);
+            }
         }
+    }
+
+    private void OnGroupPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(EnemyGroupBlock.IsExpanded)) return;
+        RefreshSpawningOptions();
+        RefreshGroupSearch();
     }
 
     public void RefreshSpawningOptions()

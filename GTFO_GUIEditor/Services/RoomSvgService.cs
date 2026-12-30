@@ -23,6 +23,18 @@ public static class RoomSvgService
         (Color.FromArgb(200, 45, 60, 80), Color.FromArgb(240, 90, 120, 160), Color.FromArgb(230, 75, 100, 135), Color.FromArgb(255, 140, 190, 255)),  // Zone 7 - Steel
     };
 
+    private static bool _heightmapColorFailureLogged;
+    private static bool _geometryFailureLogged;
+
+    // Geometry is built per room/layer on render paths and Avalonia's StreamGeometry does not document its
+    // exception set (e.g. missing render platform), so only the first failure is logged to avoid spam.
+    private static void LogGeometryFailureOnce(string context, Exception ex)
+    {
+        if (_geometryFailureLogged) return;
+        _geometryFailureLogged = true;
+        AppLog.Warn($"Failed to build room geometry ({context}); further geometry failures will not be logged.", ex);
+    }
+
     public static double CalculateMeshHeight(MeshData? mesh)
     {
         if (mesh?.Vertices == null || mesh.Vertices.Count == 0)
@@ -49,8 +61,15 @@ public static class RoomSvgService
         {
             return EditorSettingsManager.Instance.Settings.Appearance.EvaluateHeightmapColor(t);
         }
-        catch
+        catch (Exception ex)
         {
+            // Hot render path: settings may be unavailable (e.g. lazy singleton failed to initialize), so log only the first failure.
+            if (!_heightmapColorFailureLogged)
+            {
+                _heightmapColorFailureLogged = true;
+                AppLog.Warn("Failed to evaluate heightmap color from editor settings; using built-in gradient.", ex);
+            }
+
             byte r = (byte)Math.Clamp(Math.Round(24.0 + t * (130.0 - 24.0)), 0, 255);
             byte g = (byte)Math.Clamp(Math.Round(34.0 + t * (165.0 - 34.0)), 0, 255);
             byte b = (byte)Math.Clamp(Math.Round(48.0 + t * (205.0 - 48.0)), 0, 255);
@@ -344,8 +363,9 @@ public static class RoomSvgService
 
             return validTriangles > 0 ? geometry : null;
         }
-        catch
+        catch (Exception ex)
         {
+            LogGeometryFailureOnce(nameof(CreateGeometry), ex);
             return null;
         }
     }
@@ -395,8 +415,9 @@ public static class RoomSvgService
 
             return geometry;
         }
-        catch
+        catch (Exception ex)
         {
+            LogGeometryFailureOnce(nameof(GenerateGeomorphGeometry), ex);
             return null;
         }
     }
@@ -548,8 +569,9 @@ public static class RoomSvgService
                     }
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                LogGeometryFailureOnce(nameof(BuildHeightLayers), ex);
                 geom = null;
             }
 

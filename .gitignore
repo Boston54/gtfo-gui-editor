@@ -7,3 +7,9 @@ riderModule.iml
 /Releases/
 /publish/
 /GTFO_GUIEditor/Assets/icon.ico
+
+# Per-user IDE state
+.idea/
+*.DotSettings.user
+*.user
+*.suo

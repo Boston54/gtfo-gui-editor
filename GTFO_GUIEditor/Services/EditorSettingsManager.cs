@@ -2,6 +2,8 @@ using System;
 using System.ComponentModel;
 using System.IO;
 using System.Text.Json;
+using System.Threading;
+using Avalonia.Threading;
 using GTFO_GUIEditor.Models;
 
 namespace GTFO_GUIEditor.Services;
@@ -11,6 +13,9 @@ public class EditorSettingsManager
     private static readonly Lazy<EditorSettingsManager> _lazyInstance = new(() => new EditorSettingsManager());
     public static EditorSettingsManager Instance => _lazyInstance.Value;
 
+    /// <summary>Delay used to coalesce bursts of setting changes (e.g. slider drags) into a single write.</summary>
+    private static readonly TimeSpan AutoSaveDelay = TimeSpan.FromMilliseconds(500);
+
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         WriteIndented = true,
@@ -19,46 +24,14 @@ public class EditorSettingsManager
 
     public static string? CustomSettingsConfigPath { get; set; }
 
-    public static string SettingsConfigPath
-    {
-        get
-        {
-            if (!string.IsNullOrWhiteSpace(CustomSettingsConfigPath))
-            {
-                return CustomSettingsConfigPath;
-            }
+    public static string SettingsConfigPath =>
+        !string.IsNullOrWhiteSpace(CustomSettingsConfigPath)
+            ? CustomSettingsConfigPath
+            : AppPaths.GetUserDataFile("settings.json");
 
-            string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-            if (string.IsNullOrWhiteSpace(appData))
-            {
-                appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            }
-            if (string.IsNullOrWhiteSpace(appData))
-            {
-                appData = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            }
-            if (string.IsNullOrWhiteSpace(appData))
-            {
-                appData = Path.GetTempPath();
-            }
-
-            string dir = Path.Combine(appData, "GTFO_GUIEditor");
-            if (!Directory.Exists(dir))
-            {
-                try
-                {
-                    Directory.CreateDirectory(dir);
-                }
-                catch
-                {
-                    // Ignore directory creation failure
-                }
-            }
-
-            return Path.Combine(dir, "settings.json");
-        }
-    }
-
+    private readonly object _saveSync = new();
+    private Timer? _autoSaveTimer;
+    private bool _savePending;
     private EditorSettings _settings;
 
     public EditorSettings Settings => _settings;
@@ -66,24 +39,25 @@ public class EditorSettingsManager
     public EditorSettingsManager()
     {
         _settings = LoadSettingsInternal();
-        _settings.Appearance.PropertyChanged += OnAppearancePropertyChanged;
-        _settings.General.PropertyChanged += OnAppearancePropertyChanged;
+        _settings.Appearance.PropertyChanged += OnSettingsPropertyChanged;
+        _settings.General.PropertyChanged += OnSettingsPropertyChanged;
     }
 
     public void ReloadSettings()
     {
-        _settings.Appearance.PropertyChanged -= OnAppearancePropertyChanged;
-        _settings.General.PropertyChanged -= OnAppearancePropertyChanged;
+        FlushPendingSave();
+        _settings.Appearance.PropertyChanged -= OnSettingsPropertyChanged;
+        _settings.General.PropertyChanged -= OnSettingsPropertyChanged;
         _settings = LoadSettingsInternal();
-        _settings.Appearance.PropertyChanged += OnAppearancePropertyChanged;
-        _settings.General.PropertyChanged += OnAppearancePropertyChanged;
+        _settings.Appearance.PropertyChanged += OnSettingsPropertyChanged;
+        _settings.General.PropertyChanged += OnSettingsPropertyChanged;
     }
 
-    private EditorSettings LoadSettingsInternal()
+    private static EditorSettings LoadSettingsInternal()
     {
+        string path = SettingsConfigPath;
         try
         {
-            string path = SettingsConfigPath;
             if (File.Exists(path))
             {
                 string json = File.ReadAllText(path);
@@ -94,36 +68,87 @@ public class EditorSettingsManager
                 }
             }
         }
-        catch
+        catch (JsonException ex)
         {
-            // Ignore failure and fallback to defaults
+            AppLog.Warn($"Settings file '{path}' is corrupt; using defaults.", ex);
+            PreserveCorruptFile(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            AppLog.Warn($"Could not read settings file '{path}'; using defaults.", ex);
         }
 
         return new EditorSettings();
     }
 
-    public void SaveSettings()
+    private static void PreserveCorruptFile(string path)
     {
         try
         {
-            string path = SettingsConfigPath;
-            string? dir = Path.GetDirectoryName(path);
-            if (!string.IsNullOrWhiteSpace(dir) && !Directory.Exists(dir))
-            {
-                Directory.CreateDirectory(dir);
-            }
-
-            string json = JsonSerializer.Serialize(_settings, JsonOptions);
-            File.WriteAllText(path, json);
+            File.Copy(path, path + ".corrupt", overwrite: true);
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Ignore save failure
+            AppLog.Warn($"Could not back up corrupt settings file '{path}'.", ex);
         }
     }
 
-    private void OnAppearancePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    /// <summary>Writes the current settings to disk immediately, cancelling any pending auto-save.</summary>
+    public void SaveSettings()
     {
-        SaveSettings();
+        lock (_saveSync)
+        {
+            _savePending = false;
+            _autoSaveTimer?.Dispose();
+            _autoSaveTimer = null;
+        }
+
+        string path = SettingsConfigPath;
+        try
+        {
+            string json = JsonSerializer.Serialize(_settings, JsonOptions);
+            SafeFile.WriteAllText(path, json);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
+        {
+            AppLog.Error($"Failed to save settings to '{path}'.", ex);
+        }
+    }
+
+    /// <summary>Saves immediately if an auto-save is scheduled. Call before shutdown.</summary>
+    public void FlushPendingSave()
+    {
+        bool pending;
+        lock (_saveSync)
+        {
+            pending = _savePending;
+        }
+
+        if (pending)
+        {
+            SaveSettings();
+        }
+    }
+
+    private void OnSettingsPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        lock (_saveSync)
+        {
+            _savePending = true;
+            if (_autoSaveTimer == null)
+            {
+                _autoSaveTimer = new Timer(OnAutoSaveTimerElapsed, null, AutoSaveDelay, Timeout.InfiniteTimeSpan);
+            }
+            else
+            {
+                _autoSaveTimer.Change(AutoSaveDelay, Timeout.InfiniteTimeSpan);
+            }
+        }
+    }
+
+    private void OnAutoSaveTimerElapsed(object? state)
+    {
+        // Serialize on the UI thread so the settings graph is not read while it is being edited.
+        Dispatcher.UIThread.Post(FlushPendingSave);
     }
 }

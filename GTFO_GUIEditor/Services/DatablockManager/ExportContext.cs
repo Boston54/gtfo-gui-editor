@@ -31,20 +31,20 @@ public class ExportContext
     };
 
     // ID Allocators
-    public PersistentIdAllocator TextAlloc { get; } = new(100000);
-    public PersistentIdAllocator EnemyGroupAlloc { get; } = new(100000);
-    public PersistentIdAllocator SurvivalWaveSettingsAlloc { get; } = new(100000);
-    public PersistentIdAllocator SurvivalWavePopulationAlloc { get; } = new(100000);
-    public PersistentIdAllocator ChainedPuzzleAlloc { get; } = new(100000);
-    public PersistentIdAllocator WardenObjectiveAlloc { get; } = new(100000);
-    public PersistentIdAllocator DimensionAlloc { get; } = new(100000);
-    public PersistentIdAllocator AtmosphereAlloc { get; } = new(100000);
-    public PersistentIdAllocator LevelLayoutAlloc { get; } = new(100000);
-    public PersistentIdAllocator LightSettingsAlloc { get; } = new(100000);
-    public PersistentIdAllocator FogSettingsAlloc { get; } = new(100000);
-    public PersistentIdAllocator ComplexResourceAlloc { get; } = new(100000);
-    public PersistentIdAllocator ExpeditionBalanceAlloc { get; } = new(100000);
-    public PersistentIdAllocator RundownAlloc { get; } = new(100000);
+    public PersistentIdAllocator TextAlloc { get; } = new();
+    public PersistentIdAllocator EnemyGroupAlloc { get; } = new();
+    public PersistentIdAllocator SurvivalWaveSettingsAlloc { get; } = new();
+    public PersistentIdAllocator SurvivalWavePopulationAlloc { get; } = new();
+    public PersistentIdAllocator ChainedPuzzleAlloc { get; } = new();
+    public PersistentIdAllocator WardenObjectiveAlloc { get; } = new();
+    public PersistentIdAllocator DimensionAlloc { get; } = new();
+    public PersistentIdAllocator AtmosphereAlloc { get; } = new();
+    public PersistentIdAllocator LevelLayoutAlloc { get; } = new();
+    public PersistentIdAllocator LightSettingsAlloc { get; } = new();
+    public PersistentIdAllocator FogSettingsAlloc { get; } = new();
+    public PersistentIdAllocator ComplexResourceAlloc { get; } = new();
+    public PersistentIdAllocator ExpeditionBalanceAlloc { get; } = new();
+    public PersistentIdAllocator RundownAlloc { get; } = new();
 
     // Vanilla datablock blocks
     public List<JsonObject> VanillaTextBlocks { get; private set; } = new();
@@ -240,8 +240,10 @@ public class ExportContext
                 }
             }
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException)
         {
+            AppLog.Error($"Failed to load vanilla datablock '{fullPath}'; continuing without it.", ex);
+            list.Clear();
         }
 
         return list;
@@ -264,8 +266,9 @@ public class ExportContext
                 return node;
             }
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException)
         {
+            AppLog.Error($"Failed to load vanilla datablock headers from '{fullPath}'.", ex);
         }
 
         return null;
@@ -276,6 +279,8 @@ public class ExportContext
         string outputDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data", "Vanilla", "OriginalDatablocks");
         if (Directory.Exists(outputDir)) return outputDir;
 
+#if DEBUG
+        // Development fallbacks only: release builds must never pick up data from the working directory.
         string cwdDir = Path.Combine(Directory.GetCurrentDirectory(), "Data", "Vanilla", "OriginalDatablocks");
         if (Directory.Exists(cwdDir)) return cwdDir;
 
@@ -293,6 +298,7 @@ public class ExportContext
 
             dir = dir.Parent;
         }
+#endif
 
         return AlarmService.GetDatablocksDirectory();
     }
@@ -382,7 +388,12 @@ public class ExportContext
             ["Blocks"] = blocksArray
         };
 
-        string json = wrapper.ToJsonString(JsonOptions);
-        File.WriteAllText(fullPath, json);
+        WriteJsonFile(fullPath, wrapper);
+    }
+
+    /// <summary>Serializes <paramref name="node"/> with the shared export options and writes it crash-safely.</summary>
+    public static void WriteJsonFile(string fullPath, JsonNode node)
+    {
+        SafeFile.WriteAllText(fullPath, node.ToJsonString(JsonOptions));
     }
 }

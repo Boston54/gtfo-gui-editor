@@ -192,8 +192,9 @@ public static class GeomorphService
                 ? new Dictionary<string, string>(map, StringComparer.OrdinalIgnoreCase)
                 : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or ArgumentException)
         {
+            AppLog.Warn($"Failed to load geomorph image mappings '{filePath}'.", ex);
             return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         }
     }
@@ -214,8 +215,9 @@ public static class GeomorphService
                 ? new Dictionary<string, List<string>>(map, StringComparer.OrdinalIgnoreCase)
                 : new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or ArgumentException)
         {
+            AppLog.Warn($"Failed to load geomorph tilesets '{filePath}'.", ex);
             return new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
         }
     }
@@ -236,8 +238,9 @@ public static class GeomorphService
                 ? new Dictionary<string, List<string>>(map, StringComparer.OrdinalIgnoreCase)
                 : new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or ArgumentException)
         {
+            AppLog.Warn($"Failed to load geomorph elevators '{filePath}'.", ex);
             return new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
         }
     }
@@ -371,8 +374,9 @@ public static class GeomorphService
                 ? new Dictionary<string, List<string>>(map, StringComparer.OrdinalIgnoreCase)
                 : new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or ArgumentException)
         {
+            AppLog.Warn($"Failed to load gen cluster tiles '{filePath}'.", ex);
             return new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
         }
     }
@@ -457,8 +461,9 @@ public static class GeomorphService
                 ? new Dictionary<string, string>(map, StringComparer.OrdinalIgnoreCase)
                 : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or ArgumentException)
         {
+            AppLog.Warn($"Failed to load geomorph image mappings '{filePath}'.", ex);
             return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         }
     }
@@ -586,8 +591,10 @@ public static class GeomorphService
             BitmapCache[imageName] = bmp;
             return bmp;
         }
-        catch
+        catch (Exception ex)
         {
+            // Avalonia/Skia bitmap decoding does not document its exception set; the failure is cached so this logs once per image.
+            AppLog.Warn($"Failed to load geomorph image '{imagePath}'.", ex);
             BitmapCache[imageName] = null;
             return null;
         }
@@ -623,8 +630,9 @@ public static class GeomorphService
             string json = File.ReadAllText(layoutPath);
             return ParseLayoutJson(json, mappings, reverseMappings);
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException)
         {
+            AppLog.Warn($"Failed to load geomorph layout '{layoutPath}'.", ex);
             return new List<GeomorphEntry>();
         }
     }

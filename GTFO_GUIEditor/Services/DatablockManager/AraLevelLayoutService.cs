@@ -351,7 +351,11 @@ public static class AraLevelLayoutService
 
         string fileName = GetAraFileName(level, exp, layoutId, targetSector);
         string fullPath = Path.Combine(context.AraLevelLayoutDirectory, fileName);
-        File.WriteAllText(fullPath, root.ToJsonString(ExportContext.JsonOptions));
+        if (!PathSafety.IsPathInsideDirectory(fullPath, context.AraLevelLayoutDirectory))
+        {
+            throw new InvalidOperationException($"Refusing to write ARA level layout outside the export directory: {fullPath}");
+        }
+        ExportContext.WriteJsonFile(fullPath, root);
         context.AraLevelLayoutFilesExportedCount++;
 
         return root;
@@ -367,28 +371,13 @@ public static class AraLevelLayoutService
             _ => string.Empty
         };
 
-        if (exp != null && !string.IsNullOrWhiteSpace(exp.Descriptive.Prefix))
-        {
-            return $"{SanitizeFileName(exp.Descriptive.Prefix)}{suffix}.json";
-        }
+        // Names are user/import provided: take the first one that sanitizes to a usable file name.
+        string? baseName = PathSafety.SanitizeFileNameComponent(exp?.Descriptive.Prefix)
+                           ?? PathSafety.SanitizeFileNameComponent(exp?.Descriptive.PublicName)
+                           ?? PathSafety.SanitizeFileNameComponent(level.Name)
+                           ?? $"LevelLayout_{layoutId}";
 
-        if (exp != null && !string.IsNullOrWhiteSpace(exp.Descriptive.PublicName))
-        {
-            return $"{SanitizeFileName(exp.Descriptive.PublicName)}{suffix}.json";
-        }
-
-        if (!string.IsNullOrWhiteSpace(level.Name))
-        {
-            return $"{SanitizeFileName(level.Name)}{suffix}.json";
-        }
-
-        return $"LevelLayout_{layoutId}{suffix}.json";
-    }
-
-    private static string SanitizeFileName(string name)
-    {
-        var invalid = Path.GetInvalidFileNameChars();
-        return string.Concat(name.Select(c => invalid.Contains(c) ? '_' : c)).Trim();
+        return $"{baseName}{suffix}.json";
     }
 
     private static JsonObject SerializeBigPickupToWorldEventObject(PlacedTriggerNode pickup, int instanceIndex,

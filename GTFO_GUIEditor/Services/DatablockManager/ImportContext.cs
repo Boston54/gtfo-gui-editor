@@ -214,6 +214,13 @@ public class ImportContext
     {
         if (string.IsNullOrWhiteSpace(levelName)) return null;
 
+        // levelName comes from imported JSON: never let it act as a path (e.g. "..\\..\\secret").
+        if (!PathSafety.IsSafeFileNameComponent(levelName))
+        {
+            AppLog.Warn($"Skipped LGTuner lookup for level name '{levelName}' because it is not a valid file name.");
+            return null;
+        }
+
         var possibleDirNames = new[]
         {
             LgTunerDirectory,
@@ -237,7 +244,8 @@ public class ImportContext
         foreach (var dir in possibleDirNames)
         {
             if (!Directory.Exists(dir)) continue;
-            bool isLgTunerDir = dir.Contains("LGTuner", StringComparison.OrdinalIgnoreCase);
+            bool isLgTunerDir = Path.GetFileName(Path.TrimEndingDirectorySeparator(dir))
+                .Contains("LGTuner", StringComparison.OrdinalIgnoreCase);
 
             var dirFileNames = new List<string>(possibleFileNames);
             if (isLgTunerDir)
@@ -264,9 +272,9 @@ public class ImportContext
                     }
                 }
             }
-            catch
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                // Ignore directory enumeration failures
+                Warnings.Add($"Could not search '{dir}' for LGTuner files: {ex.Message}");
             }
         }
 
@@ -293,9 +301,9 @@ public class ImportContext
                 if (found != null) return found;
             }
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Ignore directory enumeration failures
+            Warnings.Add($"Could not search '{ImportRootPath}' for LGTuner files: {ex.Message}");
         }
 
         return null;
@@ -317,13 +325,14 @@ public class ImportContext
         };
 
         var nameCandidates = new List<string>();
-        if (!string.IsNullOrWhiteSpace(expeditionPrefix))
+        // Prefix and public name come from imported JSON; only use them when they are plain file names.
+        if (PathSafety.IsSafeFileNameComponent(expeditionPrefix))
         {
-            nameCandidates.Add(expeditionPrefix);
+            nameCandidates.Add(expeditionPrefix!);
         }
-        if (!string.IsNullOrWhiteSpace(publicName))
+        if (PathSafety.IsSafeFileNameComponent(publicName))
         {
-            nameCandidates.Add(publicName);
+            nameCandidates.Add(publicName!);
         }
         if (mainLayoutId > 0)
         {
@@ -361,9 +370,9 @@ public class ImportContext
                     }
                 }
             }
-            catch
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                // Ignore enumeration errors
+                Warnings.Add($"Could not search '{dir}' for ARA level layouts: {ex.Message}");
             }
         }
 
@@ -393,9 +402,9 @@ public class ImportContext
                 }
             }
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Ignore enumeration errors
+            Warnings.Add($"Could not search '{ImportRootPath}' for ARA level layouts: {ex.Message}");
         }
 
         return null;
@@ -418,8 +427,8 @@ public class ImportContext
         // Check suffix variants
         var suffixes = new[] { "", "_Secondary", "_Third", "_Overload", "_Main" };
         var prefixes = new List<string>();
-        if (!string.IsNullOrWhiteSpace(expeditionPrefix)) prefixes.Add(expeditionPrefix);
-        if (!string.IsNullOrWhiteSpace(publicName)) prefixes.Add(publicName);
+        if (PathSafety.IsSafeFileNameComponent(expeditionPrefix)) prefixes.Add(expeditionPrefix!);
+        if (PathSafety.IsSafeFileNameComponent(publicName)) prefixes.Add(publicName!);
 
         var possibleDirNames = new[]
         {
@@ -461,7 +470,10 @@ public class ImportContext
                     }
                 }
             }
-            catch { }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Warnings.Add($"Could not search '{dir}' for ARA level layouts: {ex.Message}");
+            }
         }
 
         return result.ToList();
@@ -481,9 +493,9 @@ public class ImportContext
                 }
             }
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
         {
-            // Ignore parse errors
+            // Unrelated or unreadable JSON files simply do not match.
         }
 
         return false;

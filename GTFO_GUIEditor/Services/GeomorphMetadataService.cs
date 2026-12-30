@@ -81,9 +81,10 @@ public static class GeomorphMetadataService
                             Cache[jsonFileName] = metadata;
                         }
                     }
-                    catch
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
                     {
                         // Ignore malformed files
+                        AppLog.Warn($"Skipping unreadable geomorph metadata file '{file}'.", ex);
                     }
                 }
             }
@@ -145,7 +146,10 @@ public static class GeomorphMetadataService
                             return loaded;
                         }
                     }
-                    catch { }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+                    {
+                        // Fallback probe per lookup; malformed files were already reported by Initialize.
+                    }
                 }
             }
         }

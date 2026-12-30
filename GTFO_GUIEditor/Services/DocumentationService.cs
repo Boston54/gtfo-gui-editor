@@ -28,7 +28,8 @@ public static class DocumentationService
             if (firstMd != null) return firstMd;
         }
 
-        // Check relative to cwd
+#if DEBUG
+        // Development fallback only: release builds must never pick up data from the working directory.
         foreach (var name in candidates)
         {
             string p = Path.Combine(Directory.GetCurrentDirectory(), "Data", name);
@@ -37,6 +38,7 @@ public static class DocumentationService
             string p2 = Path.Combine(Directory.GetCurrentDirectory(), "GTFO_GUIEditor", "Data", name);
             if (File.Exists(p2)) return p2;
         }
+#endif
 
         return null;
     }

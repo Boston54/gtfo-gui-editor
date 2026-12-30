@@ -29,7 +29,10 @@ public static class LevelRefsService
                 if (data != null && data.PersistentId > 0) result[data.PersistentId] = data;
             }
         }
-        catch { }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException)
+        {
+            AppLog.Warn($"Failed to read level references from '{path}'.", ex);
+        }
         return result;
     }
 
@@ -42,8 +45,7 @@ public static class LevelRefsService
             reference.PersistentId = level.PersistentId;
             entries.Add(JsonSerializer.SerializeToNode(reference, ExportContext.JsonOptions));
         }
-        File.WriteAllText(Path.Combine(rootPath, FileName),
-            new JsonObject { ["Levels"] = entries }.ToJsonString(ExportContext.JsonOptions));
+        ExportContext.WriteJsonFile(Path.Combine(rootPath, FileName), new JsonObject { ["Levels"] = entries });
     }
 
     public static void ApplyToLevel(LevelLayoutBlock level, LevelRefData? data)
@@ -98,9 +100,10 @@ public static class LevelRefsService
                     target.ZonePlacementDatas = parsed;
                 }
             }
-            catch
+            catch (JsonException ex)
             {
                 // Preserve the default empty placement list when legacy data is malformed.
+                AppLog.Warn("Ignoring malformed legacy ZonePlacementDatas.", ex);
             }
         }
     }

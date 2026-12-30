@@ -6,7 +6,10 @@ namespace GTFO_GUIEditor.Models;
 
 public class RundownProjectFile
 {
-    [JsonPropertyName("fileVersion")] public int FileVersion { get; set; } = 1;
+    /// <summary>The newest project file format this build can read and the version it writes.</summary>
+    public const int CurrentFileVersion = 1;
+
+    [JsonPropertyName("fileVersion")] public int FileVersion { get; set; } = CurrentFileVersion;
 
     [JsonPropertyName("createdAt")] public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

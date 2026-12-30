@@ -97,9 +97,10 @@ public static class EditorDefaultsService
                     _cachedDefaults = loaded;
                 }
             }
-            catch
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
             {
                 // Fallback to fresh defaults
+                AppLog.Warn($"Failed to load editor defaults '{filePath}'.", ex);
             }
         }
     }

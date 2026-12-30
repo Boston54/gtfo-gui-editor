@@ -16,6 +16,8 @@ public static class SoundService
             return outputDir;
         }
 
+#if DEBUG
+        // Development fallbacks only: release builds must never pick up data from the working directory.
         string cwdDir = Path.Combine(Directory.GetCurrentDirectory(), "Data", "Vanilla", "Sounds");
         if (Directory.Exists(cwdDir))
         {
@@ -45,6 +47,7 @@ public static class SoundService
 
             dir = dir.Parent;
         }
+#endif
 
         return outputDir;
     }
