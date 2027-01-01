@@ -85,7 +85,7 @@
                                         </DataTemplate>
                                       </ComboBox.ItemTemplate>
                                     </ComboBox>
-                                    <Button Grid.Column="2" Content="âœ• Remove" Command="{Binding #AlarmsTabRoot.DataContext.RemoveChainedPuzzleItemCommand}" CommandParameter="{Binding}" Background="#4A1C1C" Foreground="#FF6B6B" Padding="10,4" />
+                                    <Button Grid.Column="2" Content="✕ Remove" Command="{Binding #AlarmsTabRoot.DataContext.RemoveChainedPuzzleItemCommand}" CommandParameter="{Binding}" Background="#4A1C1C" Foreground="#FF6B6B" Padding="10,4" />
                                   </Grid>
                                 </Border>
                               </DataTemplate>
