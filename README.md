@@ -15,14 +15,14 @@ Place any vanilla geomorph inside the level layout view and expand rooms to buil
 
 All sectors are displayed within a single layout, eliminating the mental gymnastics of visualising three separate layouts merged together.
 
-![LevelLayoutView.png](Assets/ReadmeImages/LevelLayoutView.png)
+![LevelLayoutView.png](GTFO_GUIEditor/Assets/ReadmeImages/LevelLayoutView.png)
 
 <small>*(note: the meshes in the view are pre-generated and will not accurately show the markers your expedition will generate. They are instead intended as a guide for which rooms are being generated)*</small>
 
 ### Edit Your Rundown
 Configure the rundown menu directly through the editor, allowing you to change the colours and positions of your expeditions in GTFO's rundown UI
 
-![RundownView.png](Assets/ReadmeImages/RundownView.png)
+![RundownView.png](GTFO_GUIEditor/Assets/ReadmeImages/RundownView.png)
 
 ### Detailed Tooltips
 New to GTFO modding? Almost every field inside the editor can be hovered over to show exactly what the field does. No more having to search the incomplete wiki or consult the discord for answers.
@@ -30,7 +30,7 @@ New to GTFO modding? Almost every field inside the editor can be hovered over to
 ### Configure Data
 Detailed configuration options for alarms, consumables, lighting, and fog. This merges the absurdly complex datablock spaghetti into single, more palatable input pages for each data type.
 
-![AlarmsView.png](Assets/ReadmeImages/AlarmsView.png)
+![AlarmsView.png](GTFO_GUIEditor/Assets/ReadmeImages/AlarmsView.png)
 
 ### Saving and Loading
 Save your rundowns as a custom `.rundown` file to allow for easy transfer, and then export your rundowns directly to datablocks all through the editor
@@ -45,7 +45,7 @@ Note that the app does assume that you are at least familiar with the base game'
 ### Modded Support
 Built-in support for extension mods, such as LGTunerAdvanced (native), AdvancedWardenObjective, AdditionalRundownAdvancements, and more.
 
-![ObjectsPanelView.png](Assets/ReadmeImages/ObjectsPanelView.png)
+![ObjectsPanelView.png](GTFO_GUIEditor/Assets/ReadmeImages/ObjectsPanelView.png)
 
 ## Installation Guide
 **Note: This application is only available for Windows operating systems.**
